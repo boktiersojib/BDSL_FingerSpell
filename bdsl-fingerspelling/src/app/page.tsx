@@ -98,9 +98,9 @@ export default function HomePage() {
         onGoHome={() => setGameState("LANDING")}
       />
 
-      <main>
+            <main>
         {gameState === "LANDING" && (
-          <LandingScreen onStart={() => setGameState("HAND_SELECTION")} />
+          <LandingScreen onStartLearning={() => setGameState("HAND_SELECTION")} />
         )}
 
         {gameState === "HAND_SELECTION" && (
