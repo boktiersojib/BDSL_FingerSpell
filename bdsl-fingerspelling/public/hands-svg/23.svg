@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="BdSL handshape for Pho">
+  <defs>
+    <linearGradient id="bg-23" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF8F5"/>
+      <stop offset="100%" stop-color="#F0FDF4"/>
+    </linearGradient>
+    <linearGradient id="palm-23" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#99F6E4"/>
+      <stop offset="100%" stop-color="#5EEAD4"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg-23)"/>
+  <circle cx="122" cy="142" r="76" fill="#0F766E" opacity="0.06"/>
+  <!-- Wrist & Palm -->
+  <rect x="94" y="182" width="66" height="34" rx="14" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.5"/>
+  <path d="M 76 140 C 74 114, 174 110, 176 140 L 170 182 C 168 196, 86 196, 82 182 Z"
+        fill="url(#palm-23)" stroke="#0F766E" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Fingers -->
+  <path d="M 88.0 118.0 Q 77.3 105.4 71.7 99.6" fill="none" stroke="#0F766E" stroke-width="22.0" stroke-linecap="round"/><path d="M 88.0 118.0 Q 77.3 105.4 71.7 99.6" fill="none" stroke="#5EEAD4" stroke-width="16.5" stroke-linecap="round"/><path d="M 116.0 114.0 Q 114.9 80.6 116.0 50.0" fill="none" stroke="#115E59" stroke-width="22.0" stroke-linecap="round"/><path d="M 116.0 114.0 Q 114.9 80.6 116.0 50.0" fill="none" stroke="#0F766E" stroke-width="16.5" stroke-linecap="round"/><path d="M 144.0 118.0 Q 145.5 87.0 149.1 58.9" fill="none" stroke="#115E59" stroke-width="21.0" stroke-linecap="round"/><path d="M 144.0 118.0 Q 145.5 87.0 149.1 58.9" fill="none" stroke="#0F766E" stroke-width="15.8" stroke-linecap="round"/><path d="M 169.0 128.0 Q 173.3 101.8 179.9 78.8" fill="none" stroke="#115E59" stroke-width="19.0" stroke-linecap="round"/><path d="M 169.0 128.0 Q 173.3 101.8 179.9 78.8" fill="none" stroke="#0F766E" stroke-width="14.2" stroke-linecap="round"/>
+  <path d="M 76 162 Q 75.2 143.1 84.2 116.2" fill="none" stroke="#115E59" stroke-width="22" stroke-linecap="round"/><path d="M 76 162 Q 75.2 143.1 84.2 116.2" fill="none" stroke="#0F766E" stroke-width="16.5" stroke-linecap="round"/><circle cx="84.2" cy="116.2" r="4.5" fill="#EA580C" stroke="#FAF8F5" stroke-width="1.5"/>
+  <circle cx="73.1" cy="99.1" r="13" fill="none" stroke="#EA580C" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <!-- Knuckle & Fingertip Landmark Guides -->
+  <circle cx="122" cy="186" r="4.5" fill="#0F766E"/>
+  <circle cx="71.7" cy="99.6" r="4.2" fill="#EA580C" stroke="#FAF8F5" stroke-width="1.5"/><circle cx="116.0" cy="50.0" r="4.2" fill="#EA580C" stroke="#FAF8F5" stroke-width="1.5"/><circle cx="149.1" cy="58.9" r="4.2" fill="#EA580C" stroke="#FAF8F5" stroke-width="1.5"/><circle cx="179.9" cy="78.8" r="4.2" fill="#EA580C" stroke="#FAF8F5" stroke-width="1.5"/>
+</svg>

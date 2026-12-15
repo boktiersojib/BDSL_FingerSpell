@@ -1,0 +1,224 @@
+[
+  {
+    "index": 0,
+    "classId": 0,
+    "letter": "অ",
+    "romanized": "o (Shor-o)"
+  },
+  {
+    "index": 1,
+    "classId": 1,
+    "letter": "আ",
+    "romanized": "aa (Shor-a)"
+  },
+  {
+    "index": 2,
+    "classId": 2,
+    "letter": "ই",
+    "romanized": "i (Hroshwo-i)"
+  },
+  {
+    "index": 3,
+    "classId": 3,
+    "letter": "উ",
+    "romanized": "u (Hroshwo-u)"
+  },
+  {
+    "index": 4,
+    "classId": 4,
+    "letter": "এ",
+    "romanized": "e (E)"
+  },
+  {
+    "index": 5,
+    "classId": 5,
+    "letter": "ও",
+    "romanized": "o (O)"
+  },
+  {
+    "index": 6,
+    "classId": 6,
+    "letter": "ক",
+    "romanized": "ko"
+  },
+  {
+    "index": 7,
+    "classId": 7,
+    "letter": "খ",
+    "romanized": "kho"
+  },
+  {
+    "index": 8,
+    "classId": 8,
+    "letter": "গ",
+    "romanized": "go"
+  },
+  {
+    "index": 9,
+    "classId": 9,
+    "letter": "ঘ",
+    "romanized": "gho"
+  },
+  {
+    "index": 10,
+    "classId": 10,
+    "letter": "চ",
+    "romanized": "cho"
+  },
+  {
+    "index": 11,
+    "classId": 11,
+    "letter": "ছ",
+    "romanized": "chho"
+  },
+  {
+    "index": 12,
+    "classId": 12,
+    "letter": "জ",
+    "romanized": "borgiyo-jo"
+  },
+  {
+    "index": 13,
+    "classId": 13,
+    "letter": "ঝ",
+    "romanized": "jho"
+  },
+  {
+    "index": 14,
+    "classId": 14,
+    "letter": "ট",
+    "romanized": "to (retroflex)"
+  },
+  {
+    "index": 15,
+    "classId": 15,
+    "letter": "ঠ",
+    "romanized": "tho (retroflex)"
+  },
+  {
+    "index": 16,
+    "classId": 16,
+    "letter": "ড",
+    "romanized": "do (retroflex)"
+  },
+  {
+    "index": 17,
+    "classId": 17,
+    "letter": "ঢ",
+    "romanized": "dho (retroflex)"
+  },
+  {
+    "index": 18,
+    "classId": 18,
+    "letter": "ত",
+    "romanized": "to (dental)"
+  },
+  {
+    "index": 19,
+    "classId": 19,
+    "letter": "থ",
+    "romanized": "tho (dental)"
+  },
+  {
+    "index": 20,
+    "classId": 20,
+    "letter": "দ",
+    "romanized": "do (dental)"
+  },
+  {
+    "index": 21,
+    "classId": 21,
+    "letter": "ধ",
+    "romanized": "dho (dental)"
+  },
+  {
+    "index": 22,
+    "classId": 22,
+    "letter": "প",
+    "romanized": "po"
+  },
+  {
+    "index": 23,
+    "classId": 23,
+    "letter": "ফ",
+    "romanized": "pho"
+  },
+  {
+    "index": 24,
+    "classId": 24,
+    "letter": "ব",
+    "romanized": "bo"
+  },
+  {
+    "index": 25,
+    "classId": 25,
+    "letter": "ভ",
+    "romanized": "bho"
+  },
+  {
+    "index": 26,
+    "classId": 26,
+    "letter": "ম",
+    "romanized": "mo"
+  },
+  {
+    "index": 27,
+    "classId": 27,
+    "letter": "য়",
+    "romanized": "ontostho-yo"
+  },
+  {
+    "index": 28,
+    "classId": 28,
+    "letter": "র",
+    "romanized": "ro"
+  },
+  {
+    "index": 29,
+    "classId": 29,
+    "letter": "ল",
+    "romanized": "lo"
+  },
+  {
+    "index": 30,
+    "classId": 30,
+    "letter": "ন",
+    "romanized": "no"
+  },
+  {
+    "index": 31,
+    "classId": 31,
+    "letter": "স",
+    "romanized": "so"
+  },
+  {
+    "index": 32,
+    "classId": 32,
+    "letter": "হ",
+    "romanized": "ho"
+  },
+  {
+    "index": 33,
+    "classId": 33,
+    "letter": "ড়",
+    "romanized": "rro"
+  },
+  {
+    "index": 34,
+    "classId": 34,
+    "letter": "ং",
+    "romanized": "onushwar"
+  },
+  {
+    "index": 35,
+    "classId": 35,
+    "letter": "ঃ",
+    "romanized": "bishorgo"
+  },
+  {
+    "index": 36,
+    "classId": 48,
+    "letter": "ঞ",
+    "romanized": "niyo"
+  }
+]

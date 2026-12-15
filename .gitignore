@@ -1,0 +1,7 @@
+﻿node_modules/
+.next/
+out/
+venv_tfjs/
+__pycache__/
+*.pyc
+.env*
