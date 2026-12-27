@@ -101,8 +101,17 @@ export default function HomePage() {
     setGameState("PLAYING");
   }, [currentLevelId]);
 
+  const handleGoLevels = useCallback(() => {
+    setGameState("LEVEL_SELECT");
+  }, []);
+
+  const handleGoPractice = useCallback(() => {
+    setPlaySessionKey((k) => k + 1);
+    setGameState("PLAYING");
+  }, []);
+
   return (
-    <div className="min-h-screen bg-cream-100 text-slate-800">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC]">
       <Navbar
         gameState={gameState}
         currentLevelId={currentLevelId}
@@ -111,9 +120,11 @@ export default function HomePage() {
         modelMode={modelMode}
         onToggleSound={() => setSoundEnabled((s) => !s)}
         onGoHome={() => setGameState("LANDING")}
+        onGoLevels={handleGoLevels}
+        onGoPractice={handleGoPractice}
       />
 
-            <main>
+      <main>
         {gameState === "LANDING" && (
           <LandingScreen onStartLearning={() => setGameState("HAND_SELECTION")} />
         )}

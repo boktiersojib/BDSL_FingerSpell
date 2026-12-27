@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -335,19 +334,19 @@ export function GameArena({
         <button
           type="button"
           onClick={onExitToLevels}
-          className="inline-flex items-center gap-2 rounded-xl border border-cream-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-700/40 hover:text-teal-800"
+          className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-2 text-xs font-bold text-[#F8FAFC] transition hover:border-orange-500/40 hover:text-orange-400"
         >
           <ArrowLeft className="h-4 w-4" />
           All Levels
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 rounded-xl border border-cream-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700">
-            <Clock className="h-4 w-4 text-teal-700" />
+          <div className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-2 text-xs font-bold text-[#F8FAFC]">
+            <Clock className="h-4 w-4 text-teal-400" />
             <span>{formatTime(elapsedSeconds)}</span>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-terracotta-600/20 bg-terracotta-600/10 px-3.5 py-2 text-xs font-extrabold text-terracotta-700">
+          <div className="flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-4 py-2 text-xs font-extrabold text-orange-400">
             <Trophy className="h-4 w-4" />
             <span>{score} pts</span>
           </div>
@@ -357,32 +356,32 @@ export function GameArena({
       {/* Main Split-Screen Gameplay Arena */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* LEFT CARD: Live Webcam + Hand Skeleton Overlay */}
-        <div className="flex flex-col rounded-[2rem] border border-cream-300 bg-white p-4 shadow-soft sm:p-5 lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex flex-col rounded-[2rem] border border-white/[0.08] bg-[#11161F]/90 p-4 shadow-soft backdrop-blur-md sm:p-5 lg:col-span-7">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
                   handDetected
-                    ? "bg-emerald-500"
+                    ? "bg-emerald-400 shadow-[0_0_8px_#10B981]"
                     : cameraReady
-                      ? "bg-terracotta-500"
-                      : "bg-slate-400"
+                      ? "bg-orange-400"
+                      : "bg-slate-500"
                 }`}
               />
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-xs font-bold text-[#F8FAFC]">
                 {handDetected
                   ? "21 Landmarks Tracked Locally"
                   : "Show your hand in frame"}
               </span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-cream-200 px-3 py-1 text-[11px] font-semibold text-slate-600">
-              <Waves className="h-3.5 w-3.5 text-teal-700" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#0A0D12] px-3 py-1 text-[11px] font-semibold text-[#94A3B8]">
+              <Waves className="h-3.5 w-3.5 text-teal-400" />
               <span>Wave horizontally to repeat</span>
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-cream-300 bg-slate-900">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/[0.1] bg-[#06080B]">
             <video
               ref={videoRef}
               playsInline
@@ -408,10 +407,10 @@ export function GameArena({
                   <motion.div
                     initial={{ scale: 0.8 }}
                     animate={{ scale: 1 }}
-                    className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-emerald-700 shadow-lg"
+                    className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-[#11161F] px-5 py-3 text-emerald-400 shadow-glow-teal"
                   >
-                    <CheckCircle2 className="h-6 w-6 text-emerald-500" />
-                    <span className="font-bangla text-2xl font-bold">
+                    <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                    <span className="font-bangla text-2xl font-bold text-[#F8FAFC]">
                       {targetLetter}
                     </span>
                     <span className="text-sm font-extrabold">Confirmed!</span>
@@ -427,7 +426,7 @@ export function GameArena({
                   initial={{ opacity: 0, y: -12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
-                  className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-slate-900/85 px-4 py-1.5 text-xs font-bold text-white shadow-md"
+                  className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-white/15 bg-[#0A0D12]/90 px-4 py-1.5 text-xs font-bold text-[#F8FAFC] shadow-md"
                 >
                   Wave detected — Letter reset!
                 </motion.div>
@@ -436,16 +435,16 @@ export function GameArena({
 
             {/* Calibration Hint Overlay */}
             {!handDetected && cameraReady && (
-              <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/75 px-4 py-1.5 text-xs font-medium text-cream-100 backdrop-blur-sm">
+              <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-[#0A0D12]/85 px-4 py-1.5 text-xs font-medium text-[#F8FAFC] backdrop-blur-sm">
                 Center your {handPreference.toLowerCase()} hand in good light
               </div>
             )}
           </div>
 
-          {/* Live Model Top-3 Predictions Strip + Debug Mirror Toggle */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3">
+          {/* Live Model Top-3 Predictions Strip + Debug Mirror Drawer/Toggle */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0A0D12]/85 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-bold text-slate-500">
+              <span className="text-xs font-bold text-[#94A3B8]">
                 Live BDSL49 Predictions:
               </span>
               {classification.top3.length > 0 ? (
@@ -456,19 +455,21 @@ export function GameArena({
                       key={`${pred.classId}-${idx}`}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold ${
                         isTarget
-                          ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/30"
-                          : "bg-white text-slate-700 ring-1 ring-cream-300"
+                          ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
+                          : "border border-white/[0.08] bg-[#11161F] text-[#F8FAFC]"
                       }`}
                     >
                       <span className="font-bangla text-base">
                         {pred.letter}
                       </span>
-                      <span>{Math.round(pred.confidence * 100)}%</span>
+                      <span className={isTarget ? "text-emerald-400" : "text-[#94A3B8]"}>
+                        {Math.round(pred.confidence * 100)}%
+                      </span>
                     </span>
                   );
                 })
               ) : (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#94A3B8]">
                   Awaiting hand landmarks...
                 </span>
               )}
@@ -479,10 +480,10 @@ export function GameArena({
               onClick={() => setDebugFlipX((prev) => !prev)}
               aria-pressed={debugFlipX}
               title="Toggle X-coordinate mirroring before inference to test handedness orientation"
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                 debugFlipX
-                  ? "border-terracotta-600/40 bg-terracotta-600/15 text-terracotta-700"
-                  : "border-cream-300 bg-white text-slate-600 hover:border-teal-700/40 hover:text-teal-800"
+                  ? "border-orange-500 bg-orange-500/15 text-orange-400 shadow-[0_0_14px_-3px_rgba(249,115,22,0.45)]"
+                  : "border-white/[0.08] bg-[#11161F] text-[#94A3B8] hover:border-orange-500/40 hover:text-[#F8FAFC]"
               }`}
             >
               <FlipHorizontal2 className="h-3.5 w-3.5" />
@@ -492,24 +493,25 @@ export function GameArena({
         </div>
 
         {/* RIGHT CARD: Target Bangla Word, Reference Handshape & Match % Gauge */}
-        <div className="flex flex-col justify-between gap-5 rounded-[2rem] border border-cream-300 bg-white p-5 shadow-soft sm:p-6 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-5 rounded-[2rem] border border-white/[0.08] bg-[#11161F]/90 p-5 shadow-soft backdrop-blur-md sm:p-6 lg:col-span-5">
           {/* Word Progress Header */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+            <div className="flex items-center justify-between text-xs font-bold text-[#94A3B8]">
               <span>
                 {selectedWord
                   ? `Word Practice • Letter ${letterIndex + 1} of ${currentWord.letters.length}`
                   : `Word ${wordIndex + 1} of ${activeWords.length}`}
               </span>
-              <span>
-                {currentWord.pronunciation} — {currentWord.meaning}
+              <span className="text-[#F8FAFC]">
+                {currentWord.pronunciation} —{" "}
+                <span className="text-[#94A3B8]">{currentWord.meaning}</span>
               </span>
             </div>
 
             {/* Word Progress Bar */}
-            <div className="h-2 w-full overflow-hidden rounded-full bg-cream-200">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
               <div
-                className="h-full rounded-full bg-teal-700 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-orange-500 to-teal-400 transition-all duration-300"
                 style={{
                   width: `${Math.round(
                     ((wordIndex + letterIndex / currentWord.letters.length) /
@@ -530,10 +532,10 @@ export function GameArena({
                     key={`${ch}-${idx}`}
                     className={`flex h-14 min-w-[3.25rem] items-center justify-center rounded-2xl border-2 px-3 font-bangla text-3xl font-bold transition ${
                       isDone
-                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-700"
+                        ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-400"
                         : isActive
-                          ? "scale-105 border-terracotta-600 bg-terracotta-600/10 text-terracotta-700 shadow-sm"
-                          : "border-cream-300 bg-cream-50 text-slate-400"
+                          ? "scale-105 border-orange-500 bg-orange-500/15 text-orange-400 shadow-glow-orange"
+                          : "border-white/[0.08] bg-[#0A0D12]/80 text-slate-500"
                     }`}
                   >
                     {ch}
@@ -544,15 +546,15 @@ export function GameArena({
           </div>
 
           {/* Active Target Letter + Reference Handshape Card */}
-          <div className="grid grid-cols-12 items-center gap-4 rounded-3xl border border-cream-200 bg-cream-50 p-4">
+          <div className="grid grid-cols-12 items-center gap-4 rounded-3xl border border-white/[0.08] bg-[#0A0D12]/85 p-4">
             <div className="col-span-5 flex flex-col items-center justify-center text-center">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 Target Letter
               </span>
-              <span className="mt-1 font-bangla text-6xl font-bold leading-none text-teal-800">
+              <span className="mt-1 font-bangla text-6xl font-bold leading-none text-[#F8FAFC]">
                 {targetLetter}
               </span>
-              <span className="mt-2 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-600 ring-1 ring-cream-300">
+              <span className="mt-2 rounded-full border border-white/[0.08] bg-[#11161F] px-2.5 py-0.5 text-xs font-bold text-[#94A3B8]">
                 {targetMeta?.romanized ?? ""}
               </span>
               <span
@@ -561,10 +563,10 @@ export function GameArena({
                     ? "This BDSL49 sign uses two hands; keep your primary signing hand clear while single-hand tracking is active."
                     : "Single-hand sign in BDSL49."
                 }
-                className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
                   targetMeta?.twoHanded
-                    ? "bg-terracotta-600/10 text-terracotta-700 ring-1 ring-terracotta-600/20"
-                    : "bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/25"
+                    ? "border-orange-500/30 bg-orange-500/10 text-orange-400"
+                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                 }`}
               >
                 {targetMeta?.twoHanded ? (
@@ -582,7 +584,7 @@ export function GameArena({
             </div>
 
             <div className="col-span-7 flex flex-col items-center">
-              <div className="flex h-36 w-36 items-center justify-center rounded-2xl border border-cream-300 bg-white p-2 shadow-sm">
+              <div className="flex h-36 w-36 items-center justify-center rounded-2xl border border-white/15 bg-[#F8FAFC]/95 p-2 shadow-card">
                 <img
                   src={targetMeta?.svgPath ?? "/hands-svg/0.svg"}
                   alt={`Reference handshape for ${targetLetter}`}
@@ -591,14 +593,14 @@ export function GameArena({
                   }`}
                 />
               </div>
-              <p className="mt-2 text-center text-[11px] leading-snug text-slate-600">
+              <p className="mt-2 text-center text-[11px] leading-snug text-[#94A3B8]">
                 {targetMeta?.poseHint}
               </p>
             </div>
           </div>
 
           {/* Circular Match % Gauge & Hold-to-Confirm Meter */}
-          <div className="flex items-center gap-5 rounded-3xl border border-cream-200 bg-cream-50/70 p-4">
+          <div className="flex items-center gap-5 rounded-3xl border border-white/[0.08] bg-[#0A0D12]/85 p-4">
             <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
               <svg className="h-28 w-28 -rotate-90" viewBox="0 0 120 120">
                 <circle
@@ -606,7 +608,7 @@ export function GameArena({
                   cy="60"
                   r={radius}
                   fill="none"
-                  stroke="#E6DFD3"
+                  stroke="rgba(255,255,255,0.08)"
                   strokeWidth="10"
                 />
                 <circle
@@ -618,8 +620,8 @@ export function GameArena({
                     matchPercent >= MATCH_THRESHOLD_PERCENT
                       ? "#10B981"
                       : matchPercent >= 55
-                        ? "#EA580C"
-                        : "#0F766E"
+                        ? "#F97316"
+                        : "#14B8A6"
                   }
                   strokeWidth="10"
                   strokeLinecap="round"
@@ -629,10 +631,10 @@ export function GameArena({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-2xl font-extrabold text-slate-900">
+                <span className="text-2xl font-extrabold text-[#F8FAFC]">
                   {matchPercent}%
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                   Match
                 </span>
               </div>
@@ -640,21 +642,21 @@ export function GameArena({
 
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="flex items-center gap-1.5 text-slate-700">
-                  <Sparkles className="h-3.5 w-3.5 text-terracotta-600" />
+                <span className="flex items-center gap-1.5 text-[#F8FAFC]">
+                  <Sparkles className="h-3.5 w-3.5 text-orange-400" />
                   Hold ≥ 85% for 1.0s
                 </span>
-                <span className="text-emerald-600">{holdProgress}%</span>
+                <span className="text-emerald-400">{holdProgress}%</span>
               </div>
 
-              <div className="h-3 w-full overflow-hidden rounded-full bg-cream-200">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-white/[0.08]">
                 <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-75"
+                  className="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 transition-all duration-75"
                   style={{ width: `${holdProgress}%` }}
                 />
               </div>
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#94A3B8]">
                 {matchPercent >= MATCH_THRESHOLD_PERCENT
                   ? "Great! Keep holding steady..."
                   : "Match the reference handshape to fill the confirmation ring."}
@@ -667,7 +669,7 @@ export function GameArena({
             <button
               type="button"
               onClick={handleRepeatLetter}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-teal-700/40 hover:text-teal-800"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-[#0A0D12] px-4 py-3 text-sm font-bold text-[#F8FAFC] transition hover:border-teal-500/40 hover:text-teal-400"
             >
               <RefreshCw className="h-4 w-4" />
               Repeat
@@ -679,7 +681,7 @@ export function GameArena({
                 playTone("skip");
                 advanceLetter(true, 0);
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-terracotta-600/30 bg-terracotta-600/10 px-4 py-3 text-sm font-bold text-terracotta-700 transition hover:bg-terracotta-600 hover:text-white"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-orange-500/35 bg-orange-500/10 px-4 py-3 text-sm font-bold text-orange-400 transition hover:bg-orange-500 hover:text-white"
             >
               <SkipForward className="h-4 w-4" />
               Skip Letter

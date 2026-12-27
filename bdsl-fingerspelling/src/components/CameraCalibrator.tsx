@@ -55,7 +55,10 @@ export function CameraCalibrator({
           detectedSinceRef.current = now;
         }
         const elapsed = now - detectedSinceRef.current;
-        const pct = Math.min(100, Math.round((elapsed / CALIBRATION_HOLD_MS) * 100));
+        const pct = Math.min(
+          100,
+          Math.round((elapsed / CALIBRATION_HOLD_MS) * 100)
+        );
         setProgress(pct);
 
         if (pct >= 100 && !advancedRef.current) {
@@ -79,30 +82,30 @@ export function CameraCalibrator({
       <button
         type="button"
         onClick={onBack}
-        className="mb-5 inline-flex w-fit items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-cream-200 hover:text-slate-900"
+        className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-1.5 text-sm font-semibold text-[#94A3B8] transition hover:border-orange-500/40 hover:text-[#F8FAFC]"
       >
         <ArrowLeft className="h-4 w-4" />
         Change Hand
       </button>
 
-      <div className="rounded-[2rem] border border-cream-300 bg-white p-6 shadow-soft sm:p-8">
+      <div className="rounded-[2rem] border border-white/[0.08] bg-[#11161F]/90 p-6 shadow-soft backdrop-blur-md sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="inline-block rounded-full bg-teal-700/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-800">
+            <span className="inline-block rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-400">
               Step 2 of 2 • Calibration
             </span>
-            <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Show your {handPreference === "LEFT" ? "Left" : "Right"} hand clearly
-              in the frame
+            <h2 className="mt-2 text-2xl font-extrabold text-[#F8FAFC] sm:text-3xl">
+              Show your {handPreference === "LEFT" ? "Left" : "Right"} hand
+              clearly in the frame
             </h2>
-            <p className="mt-1 font-bangla text-sm text-slate-600">
+            <p className="mt-1 font-bangla text-sm text-[#94A3B8]">
               ক্যামেরার সামনে আপনার হাত পরিষ্কারভাবে ধরুন যেন ২১টি ল্যান্ডমার্ক
               শনাক্ত করা যায়
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-50 px-4 py-2 text-xs font-semibold text-slate-700">
-            <Camera className="h-4 w-4 text-teal-700" />
+          <div className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#0A0D12] px-4 py-2 text-xs font-semibold text-[#F8FAFC]">
+            <Camera className="h-4 w-4 text-teal-400" />
             <span>
               {calibrated
                 ? "21 Landmarks Locked"
@@ -114,7 +117,7 @@ export function CameraCalibrator({
         </div>
 
         {/* Camera Viewport */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-3xl border-2 border-cream-300 bg-slate-900">
+        <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-white/[0.1] bg-[#06080B]">
           <video
             ref={videoRef}
             playsInline
@@ -134,8 +137,8 @@ export function CameraCalibrator({
               <div
                 className={`h-56 w-56 rounded-3xl border-2 border-dashed transition-colors sm:h-64 sm:w-64 ${
                   handDetected
-                    ? "border-emerald-400 bg-emerald-500/5"
-                    : "border-cream-100/70 bg-slate-950/10"
+                    ? "border-emerald-400 bg-emerald-500/10"
+                    : "border-white/30 bg-black/20"
                 }`}
               />
             </div>
@@ -143,14 +146,14 @@ export function CameraCalibrator({
 
           {/* Loading / Permission Overlay */}
           {(isLoadingModel || (!cameraReady && !error)) && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 p-6 text-center text-white backdrop-blur-sm">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0A0D12]/85 p-6 text-center text-[#F8FAFC] backdrop-blur-sm">
               <Loader2 className="mb-3 h-9 w-9 animate-spin text-teal-400" />
               <p className="text-base font-bold">
                 {isLoadingModel
                   ? "Loading MediaPipe HandLandmarker..."
                   : "Requesting webcam permission..."}
               </p>
-              <p className="mt-1 text-xs text-slate-300">
+              <p className="mt-1 text-xs text-[#94A3B8]">
                 All hand tracking runs locally in your browser.
               </p>
             </div>
@@ -158,14 +161,14 @@ export function CameraCalibrator({
 
           {/* Error Overlay */}
           {error && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
-              <AlertTriangle className="mb-3 h-10 w-10 text-terracotta-500" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0A0D12]/90 p-6 text-center text-[#F8FAFC]">
+              <AlertTriangle className="mb-3 h-10 w-10 text-orange-400" />
               <h3 className="text-lg font-bold">Camera Access Required</h3>
-              <p className="mt-1 max-w-md text-sm text-slate-300">{error}</p>
+              <p className="mt-1 max-w-md text-sm text-[#94A3B8]">{error}</p>
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-terracotta-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-terracotta-700"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-orange-600"
               >
                 <RefreshCw className="h-4 w-4" />
                 Retry Camera
@@ -178,11 +181,11 @@ export function CameraCalibrator({
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="absolute inset-0 flex flex-col items-center justify-center bg-emerald-600/25 backdrop-blur-[2px]"
+              className="absolute inset-0 flex flex-col items-center justify-center bg-emerald-500/20 backdrop-blur-[2px]"
             >
-              <div className="flex items-center gap-2.5 rounded-2xl bg-white px-6 py-3.5 text-emerald-700 shadow-lg">
-                <CheckCircle2 className="h-6 w-6 text-emerald-500" />
-                <span className="text-base font-extrabold">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/40 bg-[#11161F] px-6 py-3.5 text-emerald-400 shadow-glow-teal">
+                <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                <span className="text-base font-extrabold text-[#F8FAFC]">
                   Calibration Complete! Opening Levels...
                 </span>
               </div>
@@ -192,22 +195,24 @@ export function CameraCalibrator({
 
         {/* Calibration Progress Bar */}
         <div className="mt-6 space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+          <div className="flex items-center justify-between text-xs font-bold text-[#94A3B8]">
             <span>21-Landmark Calibration Check</span>
-            <span className={calibrated ? "text-emerald-600" : "text-teal-700"}>
+            <span className={calibrated ? "text-emerald-400" : "text-teal-400"}>
               {progress}%
             </span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-cream-200">
+          <div className="h-3 w-full overflow-hidden rounded-full bg-white/[0.08]">
             <div
               className={`h-full rounded-full transition-all duration-150 ${
-                calibrated ? "bg-emerald-500" : "bg-teal-700"
+                calibrated
+                  ? "bg-emerald-400"
+                  : "bg-gradient-to-r from-orange-500 to-teal-400"
               }`}
               style={{ width: `${progress}%` }}
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#94A3B8]">
               Tip: Keep your hand centered with even lighting for the cleanest
               BDSL49 landmark detection.
             </p>
@@ -215,7 +220,7 @@ export function CameraCalibrator({
               <button
                 type="button"
                 onClick={onCalibrated}
-                className="text-xs font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-900"
+                className="text-xs font-semibold text-orange-400 underline underline-offset-4 hover:text-orange-300"
               >
                 Skip check & continue
               </button>

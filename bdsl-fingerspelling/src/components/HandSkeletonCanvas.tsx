@@ -77,22 +77,22 @@ export function HandSkeletonCanvas({
     const isWarm = matchPercent >= 55;
 
     const boneColor = isConfirmed
-      ? "rgba(16, 185, 129, 0.92)"
+      ? "rgba(16, 185, 129, 0.96)"
       : isWarm
-        ? "rgba(234, 88, 12, 0.88)"
-        : "rgba(20, 184, 166, 0.9)";
+        ? "rgba(249, 115, 22, 0.95)"
+        : "rgba(20, 184, 166, 0.95)";
 
     const jointFill = isConfirmed
       ? "#10B981"
       : isWarm
-        ? "#EA580C"
-        : "#0F766E";
+        ? "#F97316"
+        : "#14B8A6";
 
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Draw outer glow + bone connectors
+    // Draw outer contrast halo + bone connectors
     for (const [startIdx, endIdx] of HAND_CONNECTIONS) {
       const a = landmarks[startIdx];
       const b = landmarks[endIdx];
@@ -101,7 +101,7 @@ export function HandSkeletonCanvas({
       const bx = b.x * width;
       const by = b.y * height;
 
-      ctx.strokeStyle = "rgba(250, 248, 245, 0.6)";
+      ctx.strokeStyle = "rgba(10, 13, 18, 0.65)";
       ctx.lineWidth = 6 * dpr;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
@@ -125,10 +125,10 @@ export function HandSkeletonCanvas({
 
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = FINGERTIPS.has(i) ? "#FAF8F5" : jointFill;
+      ctx.fillStyle = FINGERTIPS.has(i) ? "#F8FAFC" : jointFill;
       ctx.fill();
       ctx.lineWidth = 2.2 * dpr;
-      ctx.strokeStyle = FINGERTIPS.has(i) ? jointFill : "#FAF8F5";
+      ctx.strokeStyle = FINGERTIPS.has(i) ? jointFill : "#0A0D12";
       ctx.stroke();
     }
 

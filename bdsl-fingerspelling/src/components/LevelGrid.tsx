@@ -54,13 +54,13 @@ export function LevelGrid({
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-block rounded-full bg-teal-700/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-800">
+          <span className="inline-block rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-400">
             Curriculum • 37 BDSL49 Alphabet Classes
           </span>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-4xl">
             Select a Practice Level
           </h2>
-          <p className="mt-1 font-bangla text-base text-slate-600">
+          <p className="mt-1 font-bangla text-base text-[#94A3B8]">
             ধাপে ধাপে বাংলা বর্ণমালা ও শব্দ অনুশীলন করুন
           </p>
         </div>
@@ -69,23 +69,25 @@ export function LevelGrid({
           <button
             type="button"
             onClick={onChangeHand}
-            className="inline-flex items-center gap-2 rounded-xl border border-cream-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-teal-700/40"
+            className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-2 text-xs font-bold text-[#F8FAFC] shadow-card transition hover:border-teal-500/40"
           >
-            <Hand className="h-4 w-4 text-teal-700" />
+            <Hand className="h-4 w-4 text-teal-400" />
             <span>Hand: {handPreference}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setExploreAll((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition ${
               exploreAll
-                ? "border-terracotta-600/30 bg-terracotta-600/10 text-terracotta-700"
-                : "border-cream-300 bg-white text-slate-700 hover:border-teal-700/40"
+                ? "border-orange-500/50 bg-orange-500/15 text-orange-400 shadow-[0_0_16px_-4px_rgba(249,115,22,0.35)]"
+                : "border-white/[0.08] bg-[#11161F]/85 text-[#94A3B8] hover:border-orange-500/40 hover:text-[#F8FAFC]"
             }`}
           >
             <Unlock className="h-3.5 w-3.5" />
-            <span>{exploreAll ? "All Levels Unlocked" : "Unlock All Levels"}</span>
+            <span>
+              {exploreAll ? "All Levels Unlocked" : "Unlock All Levels"}
+            </span>
           </button>
         </div>
       </div>
@@ -102,56 +104,56 @@ export function LevelGrid({
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.06 }}
-              className={`relative flex flex-col justify-between rounded-[1.75rem] border-2 bg-white p-6 shadow-card transition ${
+              className={`relative flex flex-col justify-between rounded-[1.75rem] border bg-[#11161F]/90 p-6 shadow-card backdrop-blur-md transition ${
                 isUnlocked
-                  ? "border-cream-300 hover:border-teal-700/50 hover:shadow-soft"
-                  : "border-cream-200 bg-cream-50/70 opacity-80"
+                  ? "border-white/[0.08] hover:border-white/20 hover:shadow-soft"
+                  : "border-white/[0.04] bg-[#11161F]/45 opacity-70"
               }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
                         isTeal
-                          ? "bg-teal-700/10 text-teal-800"
-                          : "bg-terracotta-600/10 text-terracotta-700"
+                          ? "border-teal-500/30 bg-teal-500/10 text-teal-400"
+                          : "border-orange-500/30 bg-orange-500/10 text-orange-400"
                       }`}
                     >
                       Level {level.id} • {level.subtitle}
                     </span>
-                    <h3 className="mt-3 text-xl font-extrabold text-slate-900">
+                    <h3 className="mt-3 text-xl font-extrabold text-[#F8FAFC]">
                       {level.title}
                     </h3>
-                    <p className="font-bangla text-sm font-semibold text-teal-700">
+                    <p className="font-bangla text-sm font-semibold text-teal-400">
                       {level.banglaTitle}
                     </p>
                   </div>
 
                   {stats ? (
-                    <div className="flex items-center gap-1 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                    <div className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-400">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>{stats.score} pts</span>
                     </div>
                   ) : !isUnlocked ? (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream-200 text-slate-500">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#0A0D12] text-[#94A3B8]">
                       <Lock className="h-4 w-4" />
                     </div>
                   ) : null}
                 </div>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
                   {level.description}
                 </p>
 
                 {/* Unlocked Bangla Letters in this Level */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                       Focus Letters ({level.letters.length})
                     </span>
                     {isUnlocked && (
-                      <span className="text-[11px] font-medium text-teal-700">
+                      <span className="text-[11px] font-medium text-teal-400">
                         Tap a letter to choose a word
                       </span>
                     )}
@@ -170,12 +172,10 @@ export function LevelGrid({
                           aria-pressed={isLetterActive}
                           className={`flex h-10 w-10 items-center justify-center rounded-xl border font-bangla text-xl font-bold transition ${
                             isLetterActive
-                              ? isTeal
-                                ? "border-teal-700 bg-teal-700 text-white shadow-sm ring-2 ring-teal-700/20"
-                                : "border-terracotta-600 bg-terracotta-600 text-white shadow-sm ring-2 ring-terracotta-600/20"
+                              ? "border-orange-500 bg-orange-500/15 text-orange-400 shadow-glow-orange"
                               : isUnlocked
-                                ? "border-cream-300 bg-cream-50 text-slate-800 hover:border-teal-700/50 hover:bg-white hover:text-teal-800"
-                                : "cursor-not-allowed border-cream-200 bg-cream-50 text-slate-400"
+                                ? "border-white/[0.08] bg-[#0A0D12]/80 text-[#F8FAFC] hover:border-orange-500/50 hover:bg-[#171E29] hover:text-orange-400"
+                                : "cursor-not-allowed border-white/[0.05] bg-[#0A0D12]/50 text-slate-600"
                           }`}
                         >
                           {char}
@@ -195,32 +195,35 @@ export function LevelGrid({
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <div className="mt-4 rounded-2xl border border-cream-300 bg-cream-50/90 p-3.5">
+                        <div className="mt-4 rounded-2xl border border-white/[0.08] bg-[#0A0D12]/90 p-3.5">
                           <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white font-bangla text-base font-bold text-teal-800 ring-1 ring-cream-300">
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-500/40 bg-orange-500/10 font-bangla text-base font-bold text-orange-400">
                                 {selectedLetter.letter}
                               </span>
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <p className="text-xs font-bold text-slate-800">
-                                    Words with &ldquo;{selectedLetter.letter}&rdquo;
+                                  <p className="text-xs font-bold text-[#F8FAFC]">
+                                    Words with &ldquo;{selectedLetter.letter}
+                                    &rdquo;
                                   </p>
                                   <span
                                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                      getLetterMeta(selectedLetter.letter)?.twoHanded
-                                        ? "bg-terracotta-600/10 text-terracotta-700"
-                                        : "bg-emerald-500/15 text-emerald-700"
+                                      getLetterMeta(selectedLetter.letter)
+                                        ?.twoHanded
+                                        ? "border border-orange-500/30 bg-orange-500/10 text-orange-400"
+                                        : "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                                     }`}
                                   >
-                                    {getLetterMeta(selectedLetter.letter)?.twoHanded
+                                    {getLetterMeta(selectedLetter.letter)
+                                      ?.twoHanded
                                       ? "2-Hand Sign"
                                       : "1-Hand Sign"}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-slate-500">
-                                  {getLetterMeta(selectedLetter.letter)?.romanized ??
-                                    ""}
+                                <p className="text-[11px] text-[#94A3B8]">
+                                  {getLetterMeta(selectedLetter.letter)
+                                    ?.romanized ?? ""}
                                 </p>
                               </div>
                             </div>
@@ -229,7 +232,7 @@ export function LevelGrid({
                               type="button"
                               onClick={() => setSelectedLetter(null)}
                               aria-label="Close word list"
-                              className="rounded-lg p-1 text-slate-400 transition hover:bg-cream-200 hover:text-slate-700"
+                              className="rounded-lg p-1 text-[#94A3B8] transition hover:bg-white/[0.08] hover:text-[#F8FAFC]"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -244,14 +247,14 @@ export function LevelGrid({
                                 key={wordItem.word}
                                 type="button"
                                 onClick={() => onSelectWord(level.id, wordItem)}
-                                className="group flex items-center justify-between gap-3 rounded-xl border border-cream-300 bg-white px-3.5 py-2.5 text-left transition hover:border-teal-700/50 hover:shadow-sm"
+                                className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#11161F] px-3.5 py-2.5 text-left transition hover:border-orange-500/50 hover:bg-[#171E29]"
                               >
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <span className="font-bangla text-lg font-bold text-slate-900 group-hover:text-teal-800">
+                                    <span className="font-bangla text-lg font-bold text-[#F8FAFC] group-hover:text-orange-400">
                                       {wordItem.word}
                                     </span>
-                                    <span className="truncate text-xs font-semibold text-slate-500">
+                                    <span className="truncate text-xs font-semibold text-[#94A3B8]">
                                       ({wordItem.meaning})
                                     </span>
                                   </div>
@@ -261,8 +264,8 @@ export function LevelGrid({
                                         key={`${wordItem.word}-${l}-${i}`}
                                         className={`rounded-md px-1.5 py-0.5 font-bangla text-xs font-bold ${
                                           l === selectedLetter.letter
-                                            ? "bg-terracotta-600/15 text-terracotta-700"
-                                            : "bg-cream-100 text-slate-600"
+                                            ? "bg-orange-500/20 text-orange-400"
+                                            : "bg-white/[0.05] text-[#94A3B8]"
                                         }`}
                                       >
                                         {l}
@@ -271,7 +274,7 @@ export function LevelGrid({
                                   </div>
                                 </div>
 
-                                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-teal-700/10 px-2.5 py-1.5 text-[11px] font-bold text-teal-800 transition group-hover:bg-teal-700 group-hover:text-white">
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-teal-500/30 bg-teal-500/10 px-2.5 py-1.5 text-[11px] font-bold text-teal-400 transition group-hover:bg-orange-500 group-hover:border-orange-500 group-hover:text-white">
                                   <Play className="h-3 w-3" />
                                   Sign
                                 </span>
@@ -285,9 +288,9 @@ export function LevelGrid({
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-cream-200 pt-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                  <Award className="h-4 w-4 text-terracotta-600" />
+              <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#94A3B8]">
+                  <Award className="h-4 w-4 text-orange-400" />
                   <span>{level.words.length} Bangla words</span>
                 </div>
 
@@ -298,9 +301,9 @@ export function LevelGrid({
                   className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition ${
                     isUnlocked
                       ? isTeal
-                        ? "bg-teal-700 text-white hover:bg-teal-800"
-                        : "bg-terracotta-600 text-white hover:bg-terracotta-700"
-                      : "cursor-not-allowed bg-cream-200 text-slate-400"
+                        ? "bg-teal-500 text-[#0A0D12] hover:bg-teal-400"
+                        : "bg-orange-500 text-white shadow-glow-orange hover:bg-orange-600"
+                      : "cursor-not-allowed bg-white/[0.05] text-slate-500"
                   }`}
                 >
                   <span>{stats ? "Play Again" : "Start Level"}</span>

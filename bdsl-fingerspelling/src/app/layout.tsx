@@ -32,7 +32,7 @@ export default function RootLayout({
       lang="bn"
       className={`${hindSiliguri.variable} ${plusJakartaSans.variable}`}
     >
-      <body className="min-h-screen bg-cream-100 text-slate-800 antialiased selection:bg-teal-700/15 selection:text-teal-900">
+      <body className="min-h-screen bg-[#0A0D12] text-[#F8FAFC] antialiased selection:bg-orange-500/25 selection:text-orange-200">
         {children}
       </body>
     </html>
