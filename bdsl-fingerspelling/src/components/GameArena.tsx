@@ -7,15 +7,19 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  FlipHorizontal2,
+  Hand,
   RefreshCw,
   SkipForward,
   Sparkles,
   Trophy,
+  Users,
   Waves,
 } from "lucide-react";
-import { BDSL_LETTERS, normalizeBanglaLetter } from "@/data/bdslLevels";
+import { getLetterMeta, normalizeBanglaLetter } from "@/data/bdslLevels";
 import { useBdslClassifier } from "@/hooks/useBdslClassifier";
 import {
+  BdslWord,
   ClassifierResult,
   HandPreference,
   LandmarkData,
@@ -27,6 +31,7 @@ import { HandSkeletonCanvas } from "@/components/HandSkeletonCanvas";
 
 interface GameArenaProps {
   level: Level;
+  selectedWord?: BdslWord | null;
   handPreference: HandPreference;
   soundEnabled: boolean;
   videoRef: React.RefObject<HTMLVideoElement>;
@@ -43,6 +48,7 @@ const HOLD_REQUIRED_MS = 1000;
 
 export function GameArena({
   level,
+  selectedWord = null,
   handPreference,
   soundEnabled,
   videoRef,
@@ -53,7 +59,7 @@ export function GameArena({
   onLevelComplete,
   onExitToLevels,
 }: GameArenaProps) {
-  const { classify, modelMode } = useBdslClassifier();
+  const { classify, modelMode, debugFlipX, setDebugFlipX } = useBdslClassifier();
 
   const onModeChangeRef = useRef(onModeChange);
   const onLevelCompleteRef = useRef(onLevelComplete);
@@ -98,11 +104,16 @@ export function GameArena({
     }
   }, []);
 
-  const currentWord = level.words[wordIndex];
+  const activeWords = useMemo(
+    () => (selectedWord ? [selectedWord] : level.words),
+    [selectedWord, level.words]
+  );
+
+  const currentWord = activeWords[wordIndex] ?? activeWords[0];
   const targetLetter = normalizeBanglaLetter(
     currentWord?.letters[letterIndex] ?? "অ"
   );
-  const targetMeta = BDSL_LETTERS[targetLetter];
+  const targetMeta = getLetterMeta(targetLetter);
 
   const playTone = useCallback(
     (kind: "confirm" | "reset" | "skip") => {
@@ -188,7 +199,7 @@ export function GameArena({
         setScore(scoreRef.current);
       }
 
-      const words = level.words;
+      const words = activeWords;
       const activeWord = words[wordIndex];
       const isLastLetterOfWord = letterIndex >= activeWord.letters.length - 1;
       const isLastWordOfLevel = wordIndex >= words.length - 1;
@@ -228,7 +239,7 @@ export function GameArena({
         }
       }, finishDelay);
     },
-    [letterIndex, level.id, level.words, setHoldProgressIfChanged, wordIndex]
+    [activeWords, letterIndex, level.id, setHoldProgressIfChanged, wordIndex]
   );
 
   const handleRepeatLetter = useCallback(() => {
@@ -431,12 +442,12 @@ export function GameArena({
             )}
           </div>
 
-          {/* Live Model Top-3 Predictions Strip */}
+          {/* Live Model Top-3 Predictions Strip + Debug Mirror Toggle */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3">
-            <div className="text-xs font-bold text-slate-500">
-              Live BDSL49 Predictions:
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-bold text-slate-500">
+                Live BDSL49 Predictions:
+              </span>
               {classification.top3.length > 0 ? (
                 classification.top3.map((pred, idx) => {
                   const isTarget = pred.letter === targetLetter;
@@ -462,6 +473,21 @@ export function GameArena({
                 </span>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setDebugFlipX((prev) => !prev)}
+              aria-pressed={debugFlipX}
+              title="Toggle X-coordinate mirroring before inference to test handedness orientation"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-bold transition ${
+                debugFlipX
+                  ? "border-terracotta-600/40 bg-terracotta-600/15 text-terracotta-700"
+                  : "border-cream-300 bg-white text-slate-600 hover:border-teal-700/40 hover:text-teal-800"
+              }`}
+            >
+              <FlipHorizontal2 className="h-3.5 w-3.5" />
+              <span>Debug Flip X: {debugFlipX ? "ON" : "OFF"}</span>
+            </button>
           </div>
         </div>
 
@@ -471,7 +497,9 @@ export function GameArena({
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs font-bold text-slate-500">
               <span>
-                Word {wordIndex + 1} of {level.words.length}
+                {selectedWord
+                  ? `Word Practice • Letter ${letterIndex + 1} of ${currentWord.letters.length}`
+                  : `Word ${wordIndex + 1} of ${activeWords.length}`}
               </span>
               <span>
                 {currentWord.pronunciation} — {currentWord.meaning}
@@ -485,7 +513,7 @@ export function GameArena({
                 style={{
                   width: `${Math.round(
                     ((wordIndex + letterIndex / currentWord.letters.length) /
-                      level.words.length) *
+                      activeWords.length) *
                       100
                   )}%`,
                 }}
@@ -526,6 +554,30 @@ export function GameArena({
               </span>
               <span className="mt-2 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-600 ring-1 ring-cream-300">
                 {targetMeta?.romanized ?? ""}
+              </span>
+              <span
+                title={
+                  targetMeta?.twoHanded
+                    ? "This BDSL49 sign uses two hands; keep your primary signing hand clear while single-hand tracking is active."
+                    : "Single-hand sign in BDSL49."
+                }
+                className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                  targetMeta?.twoHanded
+                    ? "bg-terracotta-600/10 text-terracotta-700 ring-1 ring-terracotta-600/20"
+                    : "bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/25"
+                }`}
+              >
+                {targetMeta?.twoHanded ? (
+                  <>
+                    <Users className="h-3 w-3" />
+                    <span>Two-Handed Sign</span>
+                  </>
+                ) : (
+                  <>
+                    <Hand className="h-3 w-3" />
+                    <span>Single-Hand Sign</span>
+                  </>
+                )}
               </span>
             </div>
 

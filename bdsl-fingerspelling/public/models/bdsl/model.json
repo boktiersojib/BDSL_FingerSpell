@@ -39,7 +39,9 @@
               "name": "batch_normalization",
               "trainable": true,
               "dtype": "float32",
-              "axis": -1,
+              "axis": [
+                -1
+              ],
               "momentum": 0.99,
               "epsilon": 0.001,
               "center": true,
@@ -72,7 +74,9 @@
               "name": "batch_normalization_1",
               "trainable": true,
               "dtype": "float32",
-              "axis": -1,
+              "axis": [
+                -1
+              ],
               "momentum": 0.99,
               "epsilon": 0.001,
               "center": true,

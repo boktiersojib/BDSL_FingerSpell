@@ -1,4 +1,4 @@
-import { BdslLetterMeta, Level } from "@/types/game";
+import { BdslLetterMeta, BdslWord, Level } from "@/types/game";
 
 /**
  * Normalize decomposed Bangla nukta sequences (e.g. ড + ় -> ড়, য + ় -> য়)
@@ -7,9 +7,9 @@ import { BdslLetterMeta, Level } from "@/types/game";
 export function normalizeBanglaLetter(char: string): string {
   return char
     .normalize("NFC")
-    .replace(/\u09A1\u09BC/g, "ড়")
-    .replace(/\u09AF\u09BC/g, "য়")
-    .replace(/\u09A2\u09BC/g, "ঢ়");
+    .replace(/\u09A1\u09BC/g, "\u09DC") // ড়
+    .replace(/\u09AF\u09BC/g, "\u09DF") // য়
+    .replace(/\u09A2\u09BC/g, "\u09DD"); // ঢ়
 }
 
 export function splitBanglaWord(word: string): string[] {
@@ -20,8 +20,9 @@ export function splitBanglaWord(word: string): string[] {
       // Combine trailing nukta if NFC did not precompose
       if (chars.length > 0) {
         const last = chars[chars.length - 1];
-        if (last === "ড") chars[chars.length - 1] = "ড়";
-        else if (last === "য") chars[chars.length - 1] = "য়";
+        if (last === "ড") chars[chars.length - 1] = "\u09DC";
+        else if (last === "য") chars[chars.length - 1] = "\u09DF";
+        else if (last === "ঢ") chars[chars.length - 1] = "\u09DD";
         continue;
       }
     }
@@ -283,9 +284,9 @@ export const BDSL_LETTERS: Record<string, BdslLetterMeta> = {
     svgPath: "/hands-svg/26.svg",
     fingerProfile: [0.28, 0.34, 0.34, 0.32, 0.12],
   },
-  য়: {
+  "\u09DF": {
     classId: 27,
-    letter: "য়",
+    letter: "\u09DF",
     romanized: "Ontostho-Yo",
     category: "consonant",
     poseHint: "All five fingers spread gently open like an open star.",
@@ -337,9 +338,9 @@ export const BDSL_LETTERS: Record<string, BdslLetterMeta> = {
     svgPath: "/hands-svg/32.svg",
     fingerProfile: [0.75, 0.92, 0.9, 0.14, 0.14],
   },
-  ড়: {
+  "\u09DC": {
     classId: 33,
-    letter: "ড়",
+    letter: "\u09DC",
     romanized: "Rro",
     category: "consonant",
     poseHint: "Index finger extended upward with thumb pressed gently against middle finger.",
@@ -377,9 +378,20 @@ export const BDSL_LETTERS: Record<string, BdslLetterMeta> = {
   },
 };
 
-export const ALL_BDSL_LETTERS = Object.values(BDSL_LETTERS).sort(
-  (a, b) => a.classId - b.classId
-);
+export const ALL_BDSL_LETTERS = Object.values(BDSL_LETTERS).map((meta) => ({
+  ...meta,
+  twoHanded: meta.twoHanded ?? meta.classId !== 21,
+})).sort((a, b) => a.classId - b.classId);
+
+export function getLetterMeta(letter: string): BdslLetterMeta | undefined {
+  const key = normalizeBanglaLetter(letter);
+  const meta = BDSL_LETTERS[key];
+  if (!meta) return undefined;
+  return {
+    ...meta,
+    twoHanded: meta.twoHanded ?? meta.classId !== 21,
+  };
+}
 
 function buildWord(word: string, meaning: string, pronunciation: string) {
   return {
@@ -393,7 +405,7 @@ function buildWord(word: string, meaning: string, pronunciation: string) {
 const L1_LETTERS = ["অ", "আ", "ই", "ক", "ম", "ব", "র", "ল", "ন"];
 const L2_LETTERS = ["উ", "এ", "ও", "গ", "চ", "জ", "প", "স", "হ"];
 const L3_LETTERS = ["খ", "ঘ", "ছ", "ঝ", "ট", "ঠ", "ড", "ঢ", "ত", "দ"];
-const L4_LETTERS = ["থ", "ধ", "ফ", "ভ", "য়", "ড়", "ং", "ঃ", "ঞ"];
+const L4_LETTERS = ["থ", "ধ", "ফ", "ভ", "\u09DF", "\u09DC", "ং", "ঃ", "ঞ"];
 
 export const BDSL_LEVELS: Level[] = [
   {
@@ -476,11 +488,35 @@ export const BDSL_LEVELS: Level[] = [
       buildWord("ফল", "Fruit", "Phol"),
       buildWord("পথ", "Path / Road", "Poth"),
       buildWord("ধন", "Wealth", "Dhon"),
-      buildWord("ভয়", "Fear / Awe", "Bhoy"),
-      buildWord("বড়", "Big / Great", "Boro"),
+      buildWord("ভ\u09DF", "Fear / Awe", "Bhoy"),
+      buildWord("ব\u09DC", "Big / Great", "Boro"),
       buildWord("রং", "Color", "Rong"),
       buildWord("অতঃপর", "Thereafter", "Otoppor"),
       buildWord("ঞ", "Letter Niyo (Practice)", "Niyo"),
     ],
   },
 ];
+
+/**
+ * Return all Bangla words from `BDSL_LEVELS` that contain `letter`.
+ * When `levelId` is provided, filters that level's word list first.
+ */
+export function getWordsForLetter(letter: string, levelId?: number): BdslWord[] {
+  const target = normalizeBanglaLetter(letter);
+  const pool =
+    levelId !== undefined
+      ? BDSL_LEVELS.find((lvl) => lvl.id === levelId)?.words ?? []
+      : BDSL_LEVELS.flatMap((lvl) => lvl.words);
+
+  const seen = new Set<string>();
+  const matches: BdslWord[] = [];
+
+  for (const item of pool) {
+    if (item.letters.includes(target) && !seen.has(item.word)) {
+      seen.add(item.word);
+      matches.push(item);
+    }
+  }
+
+  return matches;
+}

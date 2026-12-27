@@ -36,6 +36,8 @@ export interface BdslLetterMeta {
   fingerProfile: [number, number, number, number, number];
   /** Optional thumb-index pinch proximity [0..1] */
   pinch?: number;
+  /** True when the BDSL49 dataset sign is performed with two hands */
+  twoHanded?: boolean;
 }
 
 export interface BdslWord {
