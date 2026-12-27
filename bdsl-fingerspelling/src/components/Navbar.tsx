@@ -11,6 +11,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { BDSL_LEVELS } from "@/data/bdslLevels";
 import { GameState, HandPreference } from "@/types/game";
 
 interface NavbarProps {
@@ -89,7 +90,7 @@ export function Navbar({
               <LayoutGrid className="h-3.5 w-3.5" />
               <span>
                 {gameState === "PLAYING" || gameState === "LEVEL_COMPLETE"
-                  ? `Level ${currentLevelId} of 4`
+                  ? `Level ${currentLevelId} of ${BDSL_LEVELS.length}`
                   : "Level Select"}
               </span>
             </button>
@@ -216,7 +217,8 @@ export function Navbar({
                   <span className="font-semibold text-teal-400">
                     37 Bangla alphabet signs
                   </span>{" "}
-                  from the BDSL49 dataset across 4 structured levels.
+                  from the BDSL49 dataset across {BDSL_LEVELS.length} structured
+                  levels.
                 </p>
 
                 <div className="rounded-2xl border border-teal-500/25 bg-teal-500/10 p-3.5">

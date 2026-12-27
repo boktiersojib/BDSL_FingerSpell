@@ -3,21 +3,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Clock,
+  Flame,
   FlipHorizontal2,
   Hand,
+  MessageSquareQuote,
   RefreshCw,
+  Shuffle,
   SkipForward,
   Sparkles,
   Trophy,
   Users,
   Waves,
+  Zap,
 } from "lucide-react";
-import { getLetterMeta, normalizeBanglaLetter } from "@/data/bdslLevels";
+import {
+  getLetterMeta,
+  isSupportedBdslLabel,
+  normalizeBanglaLetter,
+} from "@/data/bdslLevels";
 import { useBdslClassifier } from "@/hooks/useBdslClassifier";
 import {
+  BdslSentence,
   BdslWord,
   ClassifierResult,
   HandPreference,
@@ -44,6 +54,15 @@ interface GameArenaProps {
 
 const MATCH_THRESHOLD_PERCENT = 85;
 const HOLD_REQUIRED_MS = 1000;
+
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 export function GameArena({
   level,
@@ -75,21 +94,57 @@ export function GameArena({
     onModeChangeRef.current?.(modelMode);
   }, [modelMode]);
 
+  const isSentenceMode =
+    level.mode === "sentence" &&
+    !selectedWord &&
+    (level.sentences?.length ?? 0) > 0;
+  const isSprintMode = level.mode === "sprint";
+  const isMixedMode = level.mode === "mixed" && !selectedWord;
+  const holdRequiredMs = level.holdDurationMs ?? HOLD_REQUIRED_MS;
+
+  // Existing single-letter / word state (preserved intact for Levels 1-8 and word picks)
+  const [mixedWords, setMixedWords] = useState<BdslWord[]>(() => level.words);
+  useEffect(() => {
+    if (isMixedMode) {
+      setMixedWords(shuffleArray(level.words));
+    } else {
+      setMixedWords(level.words);
+    }
+  }, [isMixedMode, level.words]);
+
   const [wordIndex, setWordIndex] = useState(0);
   const [letterIndex, setLetterIndex] = useState(0);
+
+  // Separate sentenceQueue & currentStepIndex state for Level 9 Guided Sequence
+  const [fastDemoOnly, setFastDemoOnly] = useState(false);
+  const sentenceQueue = useMemo<BdslSentence[]>(() => {
+    const all = level.sentences ?? [];
+    if (!fastDemoOnly) return all;
+    const fast = all.filter((s) => s.demoFast);
+    return fast.length > 0 ? fast : all;
+  }, [fastDemoOnly, level.sentences]);
+  const [sentenceIndex, setSentenceIndex] = useState(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [completedSentenceBanner, setCompletedSentenceBanner] =
+    useState<BdslSentence | null>(null);
+
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [holdProgress, setHoldProgress] = useState(0);
   const [lettersMatched, setLettersMatched] = useState(0);
   const [lettersSkipped, setLettersSkipped] = useState(0);
   const [justConfirmed, setJustConfirmed] = useState(false);
   const [waveBanner, setWaveBanner] = useState(false);
+  const [mirrorVerified, setMirrorVerified] = useState(false);
 
   const holdAccumMsRef = useRef(0);
   const lastFrameTsRef = useRef<number | null>(null);
   const lastHoldPctRef = useRef(0);
   const lockAdvanceRef = useRef(false);
   const scoreRef = useRef(0);
+  const streakRef = useRef(0);
+  const maxStreakRef = useRef(0);
   const matchedRef = useRef(0);
   const skippedRef = useRef(0);
   const elapsedRef = useRef(0);
@@ -104,15 +159,27 @@ export function GameArena({
   }, []);
 
   const activeWords = useMemo(
-    () => (selectedWord ? [selectedWord] : level.words),
-    [selectedWord, level.words]
+    () => (selectedWord ? [selectedWord] : mixedWords),
+    [selectedWord, mixedWords]
   );
 
+  const activeSentence = isSentenceMode
+    ? sentenceQueue[sentenceIndex] ?? sentenceQueue[0]
+    : null;
   const currentWord = activeWords[wordIndex] ?? activeWords[0];
-  const targetLetter = normalizeBanglaLetter(
-    currentWord?.letters[letterIndex] ?? "অ"
-  );
+
+  const targetLetter = useMemo(() => {
+    if (isSentenceMode && activeSentence) {
+      return normalizeBanglaLetter(
+        activeSentence.sequence[currentStepIndex] ?? "অ"
+      );
+    }
+    return normalizeBanglaLetter(currentWord?.letters[letterIndex] ?? "অ");
+  }, [activeSentence, currentStepIndex, currentWord, isSentenceMode, letterIndex]);
+
   const targetMeta = getLetterMeta(targetLetter);
+  const isTargetLabelSupported =
+    isSupportedBdslLabel(targetLetter) && Boolean(targetMeta);
 
   const playTone = useCallback(
     (kind: "confirm" | "reset" | "skip") => {
@@ -188,16 +255,77 @@ export function GameArena({
       lastFrameTsRef.current = null;
       setHoldProgressIfChanged(0);
 
+      let sprintBonus = 0;
       if (wasSkipped) {
         skippedRef.current += 1;
         setLettersSkipped(skippedRef.current);
+        streakRef.current = 0;
+        setStreak(0);
       } else {
         matchedRef.current += 1;
         setLettersMatched(matchedRef.current);
-        scoreRef.current += earnedPoints;
+        streakRef.current += 1;
+        if (streakRef.current > maxStreakRef.current) {
+          maxStreakRef.current = streakRef.current;
+        }
+        setStreak(streakRef.current);
+        sprintBonus = isSprintMode ? Math.min(90, streakRef.current * 15) : 0;
+        scoreRef.current += earnedPoints + sprintBonus;
         setScore(scoreRef.current);
       }
 
+      // Level 9 Guided Sentence Builder progression
+      if (isSentenceMode && activeSentence) {
+        const isLastStepOfSentence =
+          currentStepIndex >= activeSentence.sequence.length - 1;
+        const isLastSentence = sentenceIndex >= sentenceQueue.length - 1;
+
+        if (!wasSkipped) {
+          setJustConfirmed(true);
+        }
+
+        const stepDelay = wasSkipped ? 120 : 420;
+        window.setTimeout(() => {
+          setJustConfirmed(false);
+
+          if (isLastStepOfSentence) {
+            setCompletedSentenceBanner(activeSentence);
+            window.setTimeout(() => {
+              setCompletedSentenceBanner(null);
+              lockAdvanceRef.current = false;
+
+              if (isLastSentence) {
+                const totalAttempts = matchedRef.current + skippedRef.current;
+                const accuracyPercent =
+                  totalAttempts > 0
+                    ? Math.round((matchedRef.current / totalAttempts) * 100)
+                    : 100;
+                onLevelCompleteRef.current({
+                  levelId: level.id,
+                  score: scoreRef.current,
+                  elapsedSeconds: elapsedRef.current,
+                  wordsCompleted: sentenceQueue.length,
+                  lettersMatched: matchedRef.current,
+                  lettersSkipped: skippedRef.current,
+                  accuracyPercent,
+                  sentencesCompleted: sentenceQueue.length,
+                  maxStreak: maxStreakRef.current,
+                });
+              } else {
+                setSentenceIndex((s) => s + 1);
+                setCurrentStepIndex(0);
+              }
+            }, 1150);
+            return;
+          }
+
+          lockAdvanceRef.current = false;
+          setCurrentStepIndex((idx) => idx + 1);
+        }, stepDelay);
+        return;
+      }
+
+      // Standard word / letter / sprint / mixed progression
       const words = activeWords;
       const activeWord = words[wordIndex];
       const isLastLetterOfWord = letterIndex >= activeWord.letters.length - 1;
@@ -226,6 +354,7 @@ export function GameArena({
             lettersMatched: matchedRef.current,
             lettersSkipped: skippedRef.current,
             accuracyPercent,
+            maxStreak: isSprintMode ? maxStreakRef.current : undefined,
           });
           return;
         }
@@ -238,7 +367,19 @@ export function GameArena({
         }
       }, finishDelay);
     },
-    [activeWords, letterIndex, level.id, setHoldProgressIfChanged, wordIndex]
+    [
+      activeSentence,
+      activeWords,
+      currentStepIndex,
+      isSentenceMode,
+      isSprintMode,
+      letterIndex,
+      level.id,
+      sentenceIndex,
+      sentenceQueue.length,
+      setHoldProgressIfChanged,
+      wordIndex,
+    ]
   );
 
   const handleRepeatLetter = useCallback(() => {
@@ -257,11 +398,11 @@ export function GameArena({
   const matchPercent = Math.round(classification.targetConfidence * 100);
 
   useEffect(() => {
-    if (!landmarkData) {
+    if (!landmarkData || !isTargetLabelSupported) {
       holdAccumMsRef.current = Math.max(0, holdAccumMsRef.current - 60);
       lastFrameTsRef.current = null;
       setHoldProgressIfChanged(
-        Math.round((holdAccumMsRef.current / HOLD_REQUIRED_MS) * 100)
+        Math.round((holdAccumMsRef.current / holdRequiredMs) * 100)
       );
       return;
     }
@@ -286,7 +427,7 @@ export function GameArena({
 
     if (matchPercent >= MATCH_THRESHOLD_PERCENT) {
       holdAccumMsRef.current = Math.min(
-        HOLD_REQUIRED_MS,
+        holdRequiredMs,
         holdAccumMsRef.current + dt
       );
     } else {
@@ -296,10 +437,10 @@ export function GameArena({
       );
     }
 
-    const pct = Math.round((holdAccumMsRef.current / HOLD_REQUIRED_MS) * 100);
+    const pct = Math.round((holdAccumMsRef.current / holdRequiredMs) * 100);
     setHoldProgressIfChanged(pct);
 
-    if (holdAccumMsRef.current >= HOLD_REQUIRED_MS) {
+    if (holdAccumMsRef.current >= holdRequiredMs) {
       playTone("confirm");
       const bonus = 100 + Math.round(matchPercent * 0.5);
       advanceLetter(false, bonus);
@@ -307,6 +448,8 @@ export function GameArena({
   }, [
     advanceLetter,
     handleRepeatLetter,
+    holdRequiredMs,
+    isTargetLabelSupported,
     landmarkData,
     matchPercent,
     playTone,
@@ -331,16 +474,46 @@ export function GameArena({
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       {/* Top Action Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onExitToLevels}
-          className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-2 text-xs font-bold text-[#F8FAFC] transition hover:border-orange-500/40 hover:text-orange-400"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          All Levels
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onExitToLevels}
+            className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-2 text-xs font-bold text-[#F8FAFC] transition hover:border-orange-500/40 hover:text-orange-400"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            All Levels
+          </button>
+
+          {isSentenceMode && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1.5 text-xs font-bold text-teal-400">
+              <MessageSquareQuote className="h-3.5 w-3.5" />
+              Guided Sequence (Step-by-Step Fingerspelling)
+            </span>
+          )}
+
+          {isSprintMode && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1.5 text-xs font-bold text-orange-400">
+              <Zap className="h-3.5 w-3.5" />
+              Sprint 0.55s Hold
+            </span>
+          )}
+
+          {isMixedMode && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1.5 text-xs font-bold text-teal-400">
+              <Shuffle className="h-3.5 w-3.5" />
+              Shuffled Mixed Recall
+            </span>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {isSprintMode && (
+            <div className="flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/15 px-3.5 py-2 text-xs font-extrabold text-orange-400">
+              <Flame className="h-4 w-4" />
+              <span>Streak: {streak}x</span>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-2 text-xs font-bold text-[#F8FAFC]">
             <Clock className="h-4 w-4 text-teal-400" />
             <span>{formatTime(elapsedSeconds)}</span>
@@ -419,6 +592,32 @@ export function GameArena({
               )}
             </AnimatePresence>
 
+            {/* Full Bangla Sentence Completion Banner (Level 9) */}
+            <AnimatePresence>
+              {completedSentenceBanner && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0A0D12]/80 p-6 backdrop-blur-sm"
+                >
+                  <div className="max-w-md rounded-3xl border border-emerald-500/50 bg-[#11161F] p-6 text-center shadow-glow-teal">
+                    <CheckCircle2 className="mx-auto mb-2 h-9 w-9 text-emerald-400" />
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                      Guided Sequence Complete!
+                    </span>
+                    <p className="mt-2 font-bangla text-3xl font-bold text-[#F8FAFC]">
+                      {completedSentenceBanner.bangla}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-teal-400">
+                      {completedSentenceBanner.transliteration} —{" "}
+                      {completedSentenceBanner.english}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Wave Reset Toast */}
             <AnimatePresence>
               {waveBanner && (
@@ -441,7 +640,7 @@ export function GameArena({
             )}
           </div>
 
-          {/* Live Model Top-3 Predictions Strip + Debug Mirror Drawer/Toggle */}
+          {/* Live Model Top-3 Predictions Strip + Debug Mirror Toggle */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0A0D12]/85 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-bold text-[#94A3B8]">
@@ -462,7 +661,11 @@ export function GameArena({
                       <span className="font-bangla text-base">
                         {pred.letter}
                       </span>
-                      <span className={isTarget ? "text-emerald-400" : "text-[#94A3B8]"}>
+                      <span
+                        className={
+                          isTarget ? "text-emerald-400" : "text-[#94A3B8]"
+                        }
+                      >
                         {Math.round(pred.confidence * 100)}%
                       </span>
                     </span>
@@ -492,45 +695,143 @@ export function GameArena({
           </div>
         </div>
 
-        {/* RIGHT CARD: Target Bangla Word, Reference Handshape & Match % Gauge */}
-        <div className="flex flex-col justify-between gap-5 rounded-[2rem] border border-white/[0.08] bg-[#11161F]/90 p-5 shadow-soft backdrop-blur-md sm:p-6 lg:col-span-5">
-          {/* Word Progress Header */}
+        {/* RIGHT CARD: Target Bangla Word / Guided Sequence, Reference Handshape & Match % Gauge */}
+        <div className="flex flex-col justify-between gap-4 rounded-[2rem] border border-white/[0.08] bg-[#11161F]/90 p-5 shadow-soft backdrop-blur-md sm:p-6 lg:col-span-5">
+          {/* Level 8 Mixed & Mirror Calibration Strip */}
+          {isMixedMode && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-500/25 bg-teal-500/10 px-3.5 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <FlipHorizontal2 className="h-4 w-4 text-teal-400" />
+                <span className="font-bold text-[#F8FAFC]">
+                  Mirror Check ({handPreference})
+                </span>
+                <span className="text-[#94A3B8]">
+                  • Flip X {debugFlipX ? "ON" : "OFF"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDebugFlipX((v) => !v)}
+                  className="rounded-full border border-white/15 bg-[#0A0D12] px-2.5 py-1 text-[11px] font-bold text-orange-400 hover:border-orange-500/50"
+                >
+                  Toggle Flip X
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMirrorVerified(true)}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                    mirrorVerified
+                      ? "bg-emerald-500/20 text-emerald-400"
+                      : "bg-teal-500/20 text-teal-300 hover:bg-teal-500/30"
+                  }`}
+                >
+                  {mirrorVerified ? "Verified ✓" : "Verify Hand"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Level 9 Guided Sentence Controls & Fast Demo Filter */}
+          {isSentenceMode && activeSentence && (
+            <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-[#0A0D12]/80 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-400">
+                  Sequence {sentenceIndex + 1} of {sentenceQueue.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFastDemoOnly((prev) => !prev);
+                    setSentenceIndex(0);
+                    setCurrentStepIndex(0);
+                  }}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                    fastDemoOnly
+                      ? "border-orange-500 bg-orange-500/15 text-orange-400"
+                      : "border-white/[0.08] bg-[#11161F] text-[#94A3B8] hover:text-[#F8FAFC]"
+                  }`}
+                >
+                  {fastDemoOnly ? "Fast Demo Phrases: ON" : "Fast Demo Filter"}
+                </button>
+              </div>
+
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-bangla text-2xl font-bold text-[#F8FAFC]">
+                  {activeSentence.bangla}
+                </p>
+                <span className="text-xs font-semibold text-[#94A3B8]">
+                  {activeSentence.english}
+                </span>
+              </div>
+
+              {activeSentence.note && (
+                <p className="text-[11px] text-[#94A3B8]">
+                  {activeSentence.note}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Word / Sequence Progress Header */}
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs font-bold text-[#94A3B8]">
               <span>
-                {selectedWord
-                  ? `Word Practice • Letter ${letterIndex + 1} of ${currentWord.letters.length}`
-                  : `Word ${wordIndex + 1} of ${activeWords.length}`}
+                {isSentenceMode && activeSentence
+                  ? `Step ${currentStepIndex + 1} of ${activeSentence.sequence.length}`
+                  : selectedWord
+                    ? `Word Practice • Letter ${letterIndex + 1} of ${currentWord.letters.length}`
+                    : `Word ${wordIndex + 1} of ${activeWords.length}`}
               </span>
               <span className="text-[#F8FAFC]">
-                {currentWord.pronunciation} —{" "}
-                <span className="text-[#94A3B8]">{currentWord.meaning}</span>
+                {isSentenceMode && activeSentence
+                  ? activeSentence.transliteration
+                  : `${currentWord.pronunciation} — `}
+                {!isSentenceMode && (
+                  <span className="text-[#94A3B8]">{currentWord.meaning}</span>
+                )}
               </span>
             </div>
 
-            {/* Word Progress Bar */}
+            {/* Progress Bar */}
             <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-orange-500 to-teal-400 transition-all duration-300"
                 style={{
-                  width: `${Math.round(
-                    ((wordIndex + letterIndex / currentWord.letters.length) /
-                      activeWords.length) *
-                      100
-                  )}%`,
+                  width: `${
+                    isSentenceMode && activeSentence
+                      ? Math.round(
+                          ((sentenceIndex +
+                            currentStepIndex /
+                              Math.max(1, activeSentence.sequence.length)) /
+                            Math.max(1, sentenceQueue.length)) *
+                            100
+                        )
+                      : Math.round(
+                          ((wordIndex +
+                            letterIndex /
+                              Math.max(1, currentWord.letters.length)) /
+                            Math.max(1, activeWords.length)) *
+                            100
+                        )
+                  }%`,
                 }}
               />
             </div>
 
-            {/* Letter Tiles for Active Bangla Word */}
+            {/* Letter Tiles for Active Bangla Word or Sentence Sequence */}
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              {currentWord.letters.map((ch, idx) => {
-                const isDone = idx < letterIndex;
-                const isActive = idx === letterIndex;
+              {(isSentenceMode && activeSentence
+                ? activeSentence.sequence
+                : currentWord.letters
+              ).map((ch, idx) => {
+                const activeIdx = isSentenceMode ? currentStepIndex : letterIndex;
+                const isDone = idx < activeIdx;
+                const isActive = idx === activeIdx;
                 return (
                   <div
                     key={`${ch}-${idx}`}
-                    className={`flex h-14 min-w-[3.25rem] items-center justify-center rounded-2xl border-2 px-3 font-bangla text-3xl font-bold transition ${
+                    className={`flex h-12 min-w-[2.75rem] items-center justify-center rounded-2xl border-2 px-2.5 font-bangla text-2xl font-bold transition ${
                       isDone
                         ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-400"
                         : isActive
@@ -545,6 +846,26 @@ export function GameArena({
             </div>
           </div>
 
+          {/* Non-blocking Missing-Label Guard Fallback */}
+          {!isTargetLabelSupported && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-orange-500/40 bg-orange-500/15 p-3.5 text-xs">
+              <div className="flex items-center gap-2 text-orange-300">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-orange-400" />
+                <span>
+                  Label &ldquo;{targetLetter}&rdquo; is not in{" "}
+                  <code>class_labels.json</code>. Skip to continue safely.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => advanceLetter(true, 0)}
+                className="shrink-0 rounded-xl bg-orange-500 px-3 py-1.5 font-bold text-white hover:bg-orange-600"
+              >
+                Skip Step
+              </button>
+            </div>
+          )}
+
           {/* Active Target Letter + Reference Handshape Card */}
           <div className="grid grid-cols-12 items-center gap-4 rounded-3xl border border-white/[0.08] bg-[#0A0D12]/85 p-4">
             <div className="col-span-5 flex flex-col items-center justify-center text-center">
@@ -555,32 +876,34 @@ export function GameArena({
                 {targetLetter}
               </span>
               <span className="mt-2 rounded-full border border-white/[0.08] bg-[#11161F] px-2.5 py-0.5 text-xs font-bold text-[#94A3B8]">
-                {targetMeta?.romanized ?? ""}
+                {targetMeta?.romanized ?? "Unsupported"}
               </span>
-              <span
-                title={
-                  targetMeta?.twoHanded
-                    ? "This BDSL49 sign uses two hands; keep your primary signing hand clear while single-hand tracking is active."
-                    : "Single-hand sign in BDSL49."
-                }
-                className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
-                  targetMeta?.twoHanded
-                    ? "border-orange-500/30 bg-orange-500/10 text-orange-400"
-                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                }`}
-              >
-                {targetMeta?.twoHanded ? (
-                  <>
-                    <Users className="h-3 w-3" />
-                    <span>Two-Handed Sign</span>
-                  </>
-                ) : (
-                  <>
-                    <Hand className="h-3 w-3" />
-                    <span>Single-Hand Sign</span>
-                  </>
-                )}
-              </span>
+              {targetMeta && (
+                <span
+                  title={
+                    targetMeta.twoHanded
+                      ? "This BDSL49 sign uses two hands; keep your primary signing hand clear while single-hand tracking is active."
+                      : "Single-hand sign in BDSL49."
+                  }
+                  className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                    targetMeta.twoHanded
+                      ? "border-orange-500/30 bg-orange-500/10 text-orange-400"
+                      : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                  }`}
+                >
+                  {targetMeta.twoHanded ? (
+                    <>
+                      <Users className="h-3 w-3" />
+                      <span>Two-Handed Sign</span>
+                    </>
+                  ) : (
+                    <>
+                      <Hand className="h-3 w-3" />
+                      <span>Single-Hand Sign</span>
+                    </>
+                  )}
+                </span>
+              )}
             </div>
 
             <div className="col-span-7 flex flex-col items-center">
@@ -594,7 +917,8 @@ export function GameArena({
                 />
               </div>
               <p className="mt-2 text-center text-[11px] leading-snug text-[#94A3B8]">
-                {targetMeta?.poseHint}
+                {targetMeta?.poseHint ??
+                  "Label missing from model; use Skip Step above."}
               </p>
             </div>
           </div>
@@ -644,7 +968,11 @@ export function GameArena({
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="flex items-center gap-1.5 text-[#F8FAFC]">
                   <Sparkles className="h-3.5 w-3.5 text-orange-400" />
-                  Hold ≥ 85% for 1.0s
+                  Hold ≥ 85% for{" "}
+                  {(holdRequiredMs / 1000).toFixed(
+                    holdRequiredMs < 1000 ? 2 : 1
+                  )}
+                  s
                 </span>
                 <span className="text-emerald-400">{holdProgress}%</span>
               </div>
@@ -684,7 +1012,7 @@ export function GameArena({
               className="inline-flex items-center justify-center gap-2 rounded-2xl border border-orange-500/35 bg-orange-500/10 px-4 py-3 text-sm font-bold text-orange-400 transition hover:bg-orange-500 hover:text-white"
             >
               <SkipForward className="h-4 w-4" />
-              Skip Letter
+              Skip {isSentenceMode ? "Step" : "Letter"}
             </button>
           </div>
         </div>

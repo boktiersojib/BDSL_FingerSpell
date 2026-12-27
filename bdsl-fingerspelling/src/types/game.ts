@@ -8,6 +8,8 @@ export type GameState =
 
 export type HandPreference = "LEFT" | "RIGHT";
 
+export type LevelMode = "letter" | "word" | "sprint" | "mixed" | "sentence";
+
 export interface Point3D {
   x: number;
   y: number;
@@ -47,6 +49,16 @@ export interface BdslWord {
   letters: string[];
 }
 
+export interface BdslSentence {
+  id: string;
+  bangla: string;
+  transliteration: string;
+  english: string;
+  sequence: string[];
+  demoFast?: boolean;
+  note?: string;
+}
+
 export interface Level {
   id: number;
   title: string;
@@ -54,11 +66,19 @@ export interface Level {
   subtitle: string;
   description: string;
   accentColor: "teal" | "terracotta";
-  /** New Bangla letters introduced in this level */
+  /** New Bangla letters introduced or drilled in this level */
   letters: string[];
   /** Cumulative letters unlocked up to this level */
   unlockedLetters: string[];
   words: BdslWord[];
+  /** Optional specialized mode metadata for Levels 5-9 */
+  mode?: LevelMode;
+  /** Custom Hold-to-Confirm duration in ms (defaults to 1000ms) */
+  holdDurationMs?: number;
+  /** Guided fingerspelling sentences for sentence mode (Level 9) */
+  sentences?: BdslSentence[];
+  /** Non-blocking note if any candidate token was filtered by class_labels.json validation */
+  validationNote?: string;
 }
 
 export interface ClassifierPrediction {
@@ -82,4 +102,6 @@ export interface LevelStats {
   lettersMatched: number;
   lettersSkipped: number;
   accuracyPercent: number;
+  sentencesCompleted?: number;
+  maxStreak?: number;
 }

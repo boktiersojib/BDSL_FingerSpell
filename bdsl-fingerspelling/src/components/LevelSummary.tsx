@@ -94,6 +94,24 @@ export function LevelSummary({
 
         {/* Practiced Letters Recap */}
         <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#0A0D12]/70 p-4">
+          {typeof stats.sentencesCompleted === "number" &&
+            stats.sentencesCompleted > 0 && (
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-bold text-teal-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>
+                  {stats.sentencesCompleted}{" "}
+                  {stats.sentencesCompleted === 1
+                    ? "Guided Sequence"
+                    : "Guided Sequences"}{" "}
+                  Completed
+                </span>
+              </div>
+            )}
+          {typeof stats.maxStreak === "number" && stats.maxStreak > 1 && (
+            <div className="mb-3 ml-2 inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-400">
+              <span>Best Sprint Streak: {stats.maxStreak}x</span>
+            </div>
+          )}
           <div className="mb-2 flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             <span>Bangla Letters Practiced in This Level</span>

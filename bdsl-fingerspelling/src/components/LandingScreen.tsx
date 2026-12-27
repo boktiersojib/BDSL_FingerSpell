@@ -35,7 +35,7 @@ export function LandingScreen({ onStartLearning }: LandingScreenProps) {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/90 px-4 py-1.5 text-xs font-bold text-[#F8FAFC]">
             <Sparkles className="h-3.5 w-3.5 text-orange-400" />
-            <span>BDSL49 Dataset • 37 Bangla Letters • 4 Progressive Levels</span>
+            <span>BDSL49 Dataset • 37 Bangla Letters • 9 Progressive Levels</span>
           </div>
 
           <h1 className="font-bangla text-4xl font-bold leading-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.5rem]">
@@ -94,8 +94,8 @@ export function LandingScreen({ onStartLearning }: LandingScreenProps) {
                 37 Bangla Letters
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">
-                Organized into 4 guided levels with meaningful Bangla words to
-                spell.
+                Organized into 9 guided levels—from core vowels to sprint drills
+                and guided sentences.
               </p>
             </div>
 
