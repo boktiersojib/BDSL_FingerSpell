@@ -37,6 +37,7 @@ import {
 } from "@/types/game";
 import { HorizontalWaveDetector } from "@/utils/gestureDetector";
 import { HandSkeletonCanvas } from "@/components/HandSkeletonCanvas";
+import { AvatarSignPlayer } from "@/components/AvatarSignPlayer";
 
 interface GameArenaProps {
   level: Level;
@@ -923,6 +924,14 @@ export function GameArena({
               </p>
             </div>
           </div>
+
+          {/* Avatar Sign Player — BDSL49 Landmark Reference Player */}
+          <AvatarSignPlayer
+            targetLetter={targetLetter}
+            currentStepIndex={currentStepIndex}
+            sequence={isSentenceMode && activeSentence ? activeSentence.sequence : undefined}
+            handPreference={handPreference}
+          />
 
           {/* Circular Match % Gauge & Hold-to-Confirm Meter */}
           <div className="flex items-center gap-5 rounded-3xl border border-white/[0.08] bg-[#0A0D12]/85 p-4">
