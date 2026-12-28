@@ -3,18 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --bg-cream: #faf8f5;
-  --teal-primary: #0f766e;
-  --terracotta-accent: #ea580c;
-  --emerald-confirm: #10b981;
+  --bg-obsidian: #0a0d12;
+  --surface-slate: #11161f;
+  --surface-slate-glass: rgba(17, 22, 31, 0.85);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-orange: #f97316;
+  --accent-orange-hover: #ea580c;
+  --accent-teal: #14b8a6;
+  --accent-emerald: #10b981;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
 }
 
 html,
 body {
-  background-color: var(--bg-cream);
-  color: #1f2937;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
   font-family: var(--font-jakarta), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 84%, rgba(16, 185, 129, 0.11), transparent 38%),
+    radial-gradient(circle at 14% 22%, rgba(249, 115, 22, 0.1), transparent 36%);
+  background-attachment: fixed;
 }
 
 .font-bangla {

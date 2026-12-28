@@ -45,20 +45,20 @@ export function HandSelector({
       <button
         type="button"
         onClick={onBack}
-        className="mb-6 inline-flex w-fit items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-cream-200 hover:text-slate-900"
+        className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/[0.08] bg-[#11161F]/85 px-4 py-1.5 text-sm font-semibold text-[#94A3B8] transition hover:border-orange-500/40 hover:text-[#F8FAFC]"
       >
         <ArrowLeft className="h-4 w-4" />
         Back
       </button>
 
       <div className="mb-8 text-center">
-        <span className="inline-block rounded-full bg-terracotta-600/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-terracotta-700">
+        <span className="inline-block rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-400">
           Step 1 of 2 • Setup
         </span>
-        <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-4xl">
           Choose Your Signing Hand
         </h2>
-        <p className="mt-2 font-bangla text-base text-slate-600">
+        <p className="mt-2 font-bangla text-base text-[#94A3B8]">
           আপনি কোন হাতে ইশারা করতে স্বাচ্ছন্দ্যবোধ করেন তা নির্বাচন করুন
         </p>
       </div>
@@ -73,17 +73,17 @@ export function HandSelector({
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => onSelectHand(opt.value)}
-              className={`group relative flex flex-col items-center rounded-3xl border-2 bg-white p-7 text-center shadow-card transition ${
+              className={`group relative flex flex-col items-center rounded-3xl border bg-[#11161F]/90 p-7 text-center shadow-card backdrop-blur-md transition ${
                 isSelected
-                  ? "border-teal-700 ring-4 ring-teal-700/10"
-                  : "border-cream-300 hover:border-teal-700/50"
+                  ? "border-orange-500 shadow-glow-orange"
+                  : "border-white/[0.08] hover:border-teal-500/50"
               }`}
             >
               {isSelected && (
-                <CheckCircle2 className="absolute right-5 top-5 h-6 w-6 text-teal-700" />
+                <CheckCircle2 className="absolute right-5 top-5 h-6 w-6 text-orange-400" />
               )}
 
-              <div className="mb-5 flex h-36 w-36 items-center justify-center rounded-3xl border border-cream-200 bg-cream-50 p-3 transition-transform group-hover:scale-105">
+              <div className="mb-5 flex h-36 w-36 items-center justify-center rounded-3xl border border-white/15 bg-[#F8FAFC]/95 p-3 shadow-inner transition-transform group-hover:scale-105">
                 <img
                   src="/hands-svg/1.svg"
                   alt={`${opt.title} guide`}
@@ -93,17 +93,17 @@ export function HandSelector({
                 />
               </div>
 
-              <span className="font-bangla text-lg font-bold text-terracotta-600">
+              <span className="font-bangla text-lg font-bold text-orange-400">
                 {opt.bangla}
               </span>
-              <h3 className="mt-0.5 text-xl font-extrabold text-slate-900">
+              <h3 className="mt-0.5 text-xl font-extrabold text-[#F8FAFC]">
                 {opt.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
                 {opt.description}
               </p>
 
-              <span className="mt-5 inline-flex items-center rounded-xl bg-teal-700/10 px-4 py-2 text-xs font-bold text-teal-800 transition group-hover:bg-teal-700 group-hover:text-white">
+              <span className="mt-5 inline-flex items-center rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-2 text-xs font-bold text-orange-400 transition group-hover:bg-orange-500 group-hover:text-white">
                 Use {opt.title}
               </span>
             </motion.button>

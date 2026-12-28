@@ -9,24 +9,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: {
-          50: "#FDFCFB",
-          100: "#FAF8F5",
-          200: "#F3EFE8",
-          300: "#E6DFD3",
+        obsidian: {
+          900: "#0A0D12",
+          950: "#06080B",
+        },
+        slatecard: {
+          800: "#171E29",
+          900: "#11161F",
         },
         teal: {
+          400: "#2DD4BF",
+          500: "#14B8A6",
           600: "#0D9488",
           700: "#0F766E",
-          800: "#115E59",
-          900: "#134E4A",
         },
-        terracotta: {
+        orange: {
+          400: "#FB923C",
           500: "#F97316",
           600: "#EA580C",
-          700: "#C2410C",
         },
         emerald: {
+          400: "#34D399",
           500: "#10B981",
           600: "#059669",
         },
@@ -36,8 +39,10 @@ const config: Config = {
         bangla: ["var(--font-hind-siliguri)", "Noto Sans Bengali", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 10px 30px -10px rgba(15, 118, 110, 0.12)",
-        card: "0 4px 24px -4px rgba(17, 24, 39, 0.06)",
+        soft: "0 18px 45px -15px rgba(0, 0, 0, 0.7)",
+        card: "0 8px 30px -6px rgba(0, 0, 0, 0.55)",
+        "glow-orange": "0 0 26px -4px rgba(249, 115, 22, 0.45)",
+        "glow-teal": "0 0 26px -4px rgba(20, 184, 166, 0.35)",
       },
     },
   },

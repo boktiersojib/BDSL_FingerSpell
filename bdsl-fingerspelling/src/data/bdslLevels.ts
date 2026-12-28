@@ -1,4 +1,5 @@
-import { BdslLetterMeta, Level } from "@/types/game";
+import classLabelsJson from "../../public/models/bdsl/class_labels.json";
+import { BdslLetterMeta, BdslSentence, BdslWord, Level } from "@/types/game";
 
 /**
  * Normalize decomposed Bangla nukta sequences (e.g. ড + ় -> ড়, য + ় -> য়)
@@ -7,9 +8,9 @@ import { BdslLetterMeta, Level } from "@/types/game";
 export function normalizeBanglaLetter(char: string): string {
   return char
     .normalize("NFC")
-    .replace(/\u09A1\u09BC/g, "ড়")
-    .replace(/\u09AF\u09BC/g, "য়")
-    .replace(/\u09A2\u09BC/g, "ঢ়");
+    .replace(/\u09A1\u09BC/g, "\u09DC") // ড়
+    .replace(/\u09AF\u09BC/g, "\u09DF") // য়
+    .replace(/\u09A2\u09BC/g, "\u09DD"); // ঢ়
 }
 
 export function splitBanglaWord(word: string): string[] {
@@ -20,8 +21,9 @@ export function splitBanglaWord(word: string): string[] {
       // Combine trailing nukta if NFC did not precompose
       if (chars.length > 0) {
         const last = chars[chars.length - 1];
-        if (last === "ড") chars[chars.length - 1] = "ড়";
-        else if (last === "য") chars[chars.length - 1] = "য়";
+        if (last === "ড") chars[chars.length - 1] = "\u09DC";
+        else if (last === "য") chars[chars.length - 1] = "\u09DF";
+        else if (last === "ঢ") chars[chars.length - 1] = "\u09DD";
         continue;
       }
     }
@@ -283,9 +285,9 @@ export const BDSL_LETTERS: Record<string, BdslLetterMeta> = {
     svgPath: "/hands-svg/26.svg",
     fingerProfile: [0.28, 0.34, 0.34, 0.32, 0.12],
   },
-  য়: {
+  "\u09DF": {
     classId: 27,
-    letter: "য়",
+    letter: "\u09DF",
     romanized: "Ontostho-Yo",
     category: "consonant",
     poseHint: "All five fingers spread gently open like an open star.",
@@ -337,9 +339,9 @@ export const BDSL_LETTERS: Record<string, BdslLetterMeta> = {
     svgPath: "/hands-svg/32.svg",
     fingerProfile: [0.75, 0.92, 0.9, 0.14, 0.14],
   },
-  ড়: {
+  "\u09DC": {
     classId: 33,
-    letter: "ড়",
+    letter: "\u09DC",
     romanized: "Rro",
     category: "consonant",
     poseHint: "Index finger extended upward with thumb pressed gently against middle finger.",
@@ -377,9 +379,20 @@ export const BDSL_LETTERS: Record<string, BdslLetterMeta> = {
   },
 };
 
-export const ALL_BDSL_LETTERS = Object.values(BDSL_LETTERS).sort(
-  (a, b) => a.classId - b.classId
-);
+export const ALL_BDSL_LETTERS = Object.values(BDSL_LETTERS).map((meta) => ({
+  ...meta,
+  twoHanded: meta.twoHanded ?? meta.classId !== 21,
+})).sort((a, b) => a.classId - b.classId);
+
+export function getLetterMeta(letter: string): BdslLetterMeta | undefined {
+  const key = normalizeBanglaLetter(letter);
+  const meta = BDSL_LETTERS[key];
+  if (!meta) return undefined;
+  return {
+    ...meta,
+    twoHanded: meta.twoHanded ?? meta.classId !== 21,
+  };
+}
 
 function buildWord(word: string, meaning: string, pronunciation: string) {
   return {
@@ -393,7 +406,7 @@ function buildWord(word: string, meaning: string, pronunciation: string) {
 const L1_LETTERS = ["অ", "আ", "ই", "ক", "ম", "ব", "র", "ল", "ন"];
 const L2_LETTERS = ["উ", "এ", "ও", "গ", "চ", "জ", "প", "স", "হ"];
 const L3_LETTERS = ["খ", "ঘ", "ছ", "ঝ", "ট", "ঠ", "ড", "ঢ", "ত", "দ"];
-const L4_LETTERS = ["থ", "ধ", "ফ", "ভ", "য়", "ড়", "ং", "ঃ", "ঞ"];
+const L4_LETTERS = ["থ", "ধ", "ফ", "ভ", "\u09DF", "\u09DC", "ং", "ঃ", "ঞ"];
 
 export const BDSL_LEVELS: Level[] = [
   {
@@ -476,11 +489,313 @@ export const BDSL_LEVELS: Level[] = [
       buildWord("ফল", "Fruit", "Phol"),
       buildWord("পথ", "Path / Road", "Poth"),
       buildWord("ধন", "Wealth", "Dhon"),
-      buildWord("ভয়", "Fear / Awe", "Bhoy"),
-      buildWord("বড়", "Big / Great", "Boro"),
+      buildWord("ভ\u09DF", "Fear / Awe", "Bhoy"),
+      buildWord("ব\u09DC", "Big / Great", "Boro"),
       buildWord("রং", "Color", "Rong"),
       buildWord("অতঃপর", "Thereafter", "Otoppor"),
       buildWord("ঞ", "Letter Niyo (Practice)", "Niyo"),
     ],
   },
 ];
+
+/**
+ * Exact 37 Bangla alphabet labels exported in `public/models/bdsl/class_labels.json`.
+ */
+export const SUPPORTED_CLASS_LABELS: ReadonlySet<string> = new Set(
+  (classLabelsJson as Array<{ letter: string }>).map((entry) =>
+    normalizeBanglaLetter(entry.letter)
+  )
+);
+
+export function isSupportedBdslLabel(letter: string): boolean {
+  return SUPPORTED_CLASS_LABELS.has(normalizeBanglaLetter(letter));
+}
+
+export interface TokenValidationResult {
+  validTokens: string[];
+  unsupportedTokens: string[];
+  note?: string;
+}
+
+/**
+ * Validates target Bangla letters/tokens against `public/models/bdsl/class_labels.json`,
+ * filtering unsupported characters (e.g. ঢ় or vowel-kars) and returning a non-blocking note.
+ */
+export function validateBdslTokens(tokens: string[]): TokenValidationResult {
+  const validTokens: string[] = [];
+  const unsupportedTokens: string[] = [];
+
+  for (const raw of tokens) {
+    const normalized = normalizeBanglaLetter(raw);
+    if (!normalized.trim()) continue;
+    if (SUPPORTED_CLASS_LABELS.has(normalized)) {
+      validTokens.push(normalized);
+    } else if (!unsupportedTokens.includes(normalized)) {
+      unsupportedTokens.push(normalized);
+    }
+  }
+
+  return {
+    validTokens,
+    unsupportedTokens,
+    note:
+      unsupportedTokens.length > 0
+        ? `Unsupported label filtered (${unsupportedTokens.join(", ")}) — not present in class_labels.json.`
+        : undefined,
+  };
+}
+
+function buildValidatedWord(
+  word: string,
+  meaning: string,
+  pronunciation: string
+): BdslWord | null {
+  const split = splitBanglaWord(word);
+  const { validTokens } = validateBdslTokens(split);
+  if (validTokens.length === 0) return null;
+  return {
+    word: normalizeBanglaLetter(word),
+    meaning,
+    pronunciation,
+    letters: validTokens,
+  };
+}
+
+function buildValidatedSentence(sentence: BdslSentence): BdslSentence {
+  const { validTokens, unsupportedTokens } = validateBdslTokens(
+    sentence.sequence
+  );
+  const baseNote = sentence.note;
+  const filterNote =
+    unsupportedTokens.length > 0
+      ? `Filtered unsupported token(s): ${unsupportedTokens.join(", ")}`
+      : undefined;
+  return {
+    ...sentence,
+    sequence: validTokens,
+    note: [baseNote, filterNote].filter(Boolean).join(" • ") || undefined,
+  };
+}
+
+const ALL_37_UNLOCKED = [
+  ...L1_LETTERS,
+  ...L2_LETTERS,
+  ...L3_LETTERS,
+  ...L4_LETTERS,
+];
+
+const L5_CANDIDATE_LETTERS = ["ম", "ব", "র", "ল", "ন", "ড়", "ঢ়"];
+const L5_VALIDATED = validateBdslTokens(L5_CANDIDATE_LETTERS);
+
+const L6_WORDS = [
+  buildValidatedWord("আম", "Mango", "Aam"),
+  buildValidatedWord("জল", "Water", "Jol"),
+  buildValidatedWord("বই", "Book", "Boi"),
+  buildValidatedWord("ঘর", "Home / Room", "Ghor"),
+  buildValidatedWord("কলম", "Pen", "Kolom"),
+  buildValidatedWord("মন", "Mind / Heart", "Mon"),
+  buildValidatedWord("ফল", "Fruit", "Phol"),
+  buildValidatedWord("সহজ", "Easy", "Sohoj"),
+].filter((w): w is BdslWord => w !== null);
+
+const L7_SPRINT_WORDS = [
+  buildValidatedWord("আম", "Mango", "Aam"),
+  buildValidatedWord("বই", "Book", "Boi"),
+  buildValidatedWord("জল", "Water", "Jol"),
+  buildValidatedWord("এক", "One", "Ek"),
+  buildValidatedWord("ঘর", "Home", "Ghor"),
+  buildValidatedWord("ফল", "Fruit", "Phol"),
+  buildValidatedWord("মন", "Mind", "Mon"),
+  buildValidatedWord("কলম", "Pen", "Kolom"),
+].filter((w): w is BdslWord => w !== null);
+
+const L8_MIXED_LETTERS = validateBdslTokens([
+  "অ",
+  "আ",
+  "ক",
+  "গ",
+  "চ",
+  "জ",
+  "ত",
+  "দ",
+  "প",
+  "ব",
+  "ম",
+  "র",
+  "ল",
+  "ন",
+  "স",
+  "হ",
+]).validTokens;
+
+const L8_WORDS = [
+  buildValidatedWord("অমল", "Pure", "Omol"),
+  buildValidatedWord("গমন", "Journey", "Gomon"),
+  buildValidatedWord("চপল", "Playful", "Chopol"),
+  buildValidatedWord("মতন", "Similar", "Moton"),
+  buildValidatedWord("নরম", "Soft", "Norom"),
+  buildValidatedWord("সহজ", "Easy", "Sohoj"),
+  buildValidatedWord("জগ", "Jug", "Jog"),
+  buildValidatedWord("দল", "Team", "Dol"),
+].filter((w): w is BdslWord => w !== null);
+
+const L9_SENTENCES: BdslSentence[] = [
+  buildValidatedSentence({
+    id: "demo-ghor-chol",
+    bangla: "ঘর চল",
+    transliteration: "Ghor chol",
+    english: "Let's go home",
+    sequence: ["ঘ", "র", "চ", "ল"],
+    demoFast: true,
+    note: "Guided Sequence (4 steps) — fast live defense phrase.",
+  }),
+  buildValidatedSentence({
+    id: "demo-jol-dao",
+    bangla: "জল দাও",
+    transliteration: "Jol dao",
+    english: "Please give water",
+    sequence: ["জ", "ল", "দ", "আ", "ও"],
+    demoFast: true,
+    note: "Guided Sequence (5 steps) — base vowel fingerspelling (া→আ, ও).",
+  }),
+  buildValidatedSentence({
+    id: "greet-tumi-kemon-acho",
+    bangla: "তুমি কেমন আছো",
+    transliteration: "Tumi kemon acho",
+    english: "How are you?",
+    sequence: ["ত", "উ", "ম", "ই", "ক", "এ", "ম", "ন", "আ", "ছ", "ও"],
+    demoFast: false,
+    note: "Guided Sequence (11 steps) — maps vowel-kars (ু→উ, ি→ই, ে→এ, ো→ও) to supported BDSL49 letters.",
+  }),
+];
+
+const L9_LETTERS = validateBdslTokens([
+  "ঘ",
+  "র",
+  "চ",
+  "ল",
+  "জ",
+  "দ",
+  "আ",
+  "ও",
+  "ত",
+  "উ",
+  "ম",
+  "ই",
+  "ক",
+  "এ",
+  "ন",
+  "ছ",
+]).validTokens;
+
+const L9_WORDS = [
+  buildValidatedWord("ঘর", "Home", "Ghor"),
+  buildValidatedWord("জল", "Water", "Jol"),
+  buildValidatedWord("কলম", "Pen", "Kolom"),
+  buildValidatedWord("মন", "Mind", "Mon"),
+].filter((w): w is BdslWord => w !== null);
+
+const EXTRA_LEVELS: Level[] = [
+  {
+    id: 5,
+    title: "Confusion Clinic",
+    banglaTitle: "ধাপ ৫: বিভ্রান্তিকর বর্ণ অনুশীলন",
+    subtitle: "Weak-letter drill (auto-validated)",
+    description:
+      "Focused practice on commonly confused Bangla handshapes (ম, ব, র, ল, ন, ড়) validated against class_labels.json.",
+    accentColor: "terracotta",
+    mode: "letter",
+    letters: L5_VALIDATED.validTokens,
+    unlockedLetters: [...ALL_37_UNLOCKED],
+    validationNote: L5_VALIDATED.note,
+    words: L5_VALIDATED.validTokens.map((char) => {
+      const meta = getLetterMeta(char);
+      return {
+        word: char,
+        meaning: `Drill: ${meta?.romanized ?? char}`,
+        pronunciation: meta?.romanized ?? char,
+        letters: [char],
+      };
+    }),
+  },
+  {
+    id: 6,
+    title: "Everyday Bangla Words",
+    banglaTitle: "ধাপ ৬: নিত্যপ্রয়োজনীয় বাংলা শব্দ",
+    subtitle: "Practical everyday spelling",
+    description:
+      "Practice practical everyday Bangla words built strictly from supported BDSL49 letter classes.",
+    accentColor: "teal",
+    mode: "word",
+    letters: validateBdslTokens(["আ", "ম", "জ", "ল", "ব", "ই", "ঘ", "র", "ক", "ফ"]).validTokens,
+    unlockedLetters: [...ALL_37_UNLOCKED],
+    words: L6_WORDS,
+  },
+  {
+    id: 7,
+    title: "Speed & Sprint Mode",
+    banglaTitle: "ধাপ ৭: দ্রুতগতির অনুশীলন",
+    subtitle: "Fast 0.55s Hold-to-Confirm + streak",
+    description:
+      "Rapid-fire fingerspelling sprint using a shorter 0.55s confirmation hold and live streak bonus points.",
+    accentColor: "terracotta",
+    mode: "sprint",
+    holdDurationMs: 550,
+    letters: validateBdslTokens(["আ", "ম", "ব", "ই", "জ", "ল", "ঘ", "র", "ফ", "ক"]).validTokens,
+    unlockedLetters: [...ALL_37_UNLOCKED],
+    words: L7_SPRINT_WORDS,
+  },
+  {
+    id: 8,
+    title: "Mixed & Mirror Recall",
+    banglaTitle: "ধাপ ৮: মিশ্র ও মিরর অনুশীলন",
+    subtitle: "Shuffled recall + Flip X check",
+    description:
+      "Randomized word recall across unlocked letters with an interactive Flip X / handedness calibration check.",
+    accentColor: "teal",
+    mode: "mixed",
+    letters: L8_MIXED_LETTERS,
+    unlockedLetters: [...ALL_37_UNLOCKED],
+    words: L8_WORDS,
+  },
+  {
+    id: 9,
+    title: "Guided Sentence Builder",
+    banglaTitle: "ধাপ ৯: নির্দেশিত বাক্য গঠন",
+    subtitle: "Guided Sequence • Sequential quest",
+    description:
+      "Guided Sequence fingerspelling of full Bangla phrases step-by-step (includes fast demo phrases & তুমি কেমন আছো).",
+    accentColor: "terracotta",
+    mode: "sentence",
+    letters: L9_LETTERS,
+    unlockedLetters: [...ALL_37_UNLOCKED],
+    words: L9_WORDS,
+    sentences: L9_SENTENCES,
+  },
+];
+
+BDSL_LEVELS.push(...EXTRA_LEVELS);
+
+/**
+ * Return all Bangla words from `BDSL_LEVELS` that contain `letter`.
+ * When `levelId` is provided, filters that level's word list first.
+ */
+export function getWordsForLetter(letter: string, levelId?: number): BdslWord[] {
+  const target = normalizeBanglaLetter(letter);
+  const pool =
+    levelId !== undefined
+      ? BDSL_LEVELS.find((lvl) => lvl.id === levelId)?.words ?? []
+      : BDSL_LEVELS.flatMap((lvl) => lvl.words);
+
+  const seen = new Set<string>();
+  const matches: BdslWord[] = [];
+
+  for (const item of pool) {
+    if (item.letters.includes(target) && !seen.has(item.word)) {
+      seen.add(item.word);
+      matches.push(item);
+    }
+  }
+
+  return matches;
+}

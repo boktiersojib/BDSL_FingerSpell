@@ -32,6 +32,8 @@ export function useBdslClassifier() {
 
   const [modelMode, setModelMode] = useState<"tfjs" | "heuristic">("heuristic");
   const [isReady, setIsReady] = useState(false);
+  /** Debug toggle to mirror canonical X-coordinates before inference without retraining */
+  const [debugFlipX, setDebugFlipX] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,8 +109,14 @@ export function useBdslClassifier() {
 
       // Path A: Trained TF.js model inference (100% local in browser)
       if (modelRef.current && labelsRef.current.length > 0 && modelMode === "tfjs") {
+        const features = debugFlipX
+          ? landmarkData.normalizedFeatures.map((v, idx) =>
+              idx % 3 === 0 ? -v : v
+            )
+          : landmarkData.normalizedFeatures;
+
         const probs = tf.tidy(() => {
-          const input = tf.tensor2d([landmarkData.normalizedFeatures], [1, 63]);
+          const input = tf.tensor2d([features], [1, 63]);
           const prediction = modelRef.current!.predict(input) as tf.Tensor;
           return Array.from(prediction.dataSync());
         });
@@ -135,8 +143,16 @@ export function useBdslClassifier() {
       }
 
       // Path B: Landmark-geometry heuristic fallback (until TF.js model is trained)
+      const landmarksForHeuristic = debugFlipX
+        ? landmarkData.canonicalLandmarks.map((lm) => ({
+            x: 1 - lm.x,
+            y: lm.y,
+            z: lm.z,
+          }))
+        : landmarkData.canonicalLandmarks;
+
       const { extensions, pinch } = extractFingerGeometry(
-        landmarkData.canonicalLandmarks
+        landmarksForHeuristic
       );
 
       const scored: ClassifierPrediction[] = ALL_BDSL_LETTERS.map((meta) => {
@@ -168,12 +184,14 @@ export function useBdslClassifier() {
         mode: "heuristic",
       };
     },
-    [modelMode]
+    [debugFlipX, modelMode]
   );
 
   return {
     classify,
     modelMode,
     isReady,
+    debugFlipX,
+    setDebugFlipX,
   };
 }

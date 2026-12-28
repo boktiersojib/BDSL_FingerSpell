@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { BDSL_LEVELS } from "@/data/bdslLevels";
 import { useHandLandmarker } from "@/hooks/useHandLandmarker";
-import { GameState, HandPreference, LevelStats } from "@/types/game";
+import { BdslWord, GameState, HandPreference, LevelStats } from "@/types/game";
 import { CameraCalibrator } from "@/components/CameraCalibrator";
 import { GameArena } from "@/components/GameArena";
 import { HandSelector } from "@/components/HandSelector";
@@ -23,6 +23,7 @@ export default function HomePage() {
   const [lastLevelStats, setLastLevelStats] = useState<LevelStats | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [modelMode, setModelMode] = useState<"tfjs" | "heuristic">("heuristic");
+  const [selectedWord, setSelectedWord] = useState<BdslWord | null>(null);
   const [playSessionKey, setPlaySessionKey] = useState<number>(0);
 
   // Keep webcam + MediaPipe active during calibration and live gameplay
@@ -58,21 +59,34 @@ export default function HomePage() {
 
   const handleStartLevel = useCallback((levelId: number) => {
     setCurrentLevelId(levelId);
+    setSelectedWord(null);
     setPlaySessionKey((k) => k + 1);
     setGameState("PLAYING");
   }, []);
 
-  const handleLevelComplete = useCallback((stats: LevelStats) => {
-    setLastLevelStats(stats);
-    setCompletedLevels((prev) => ({
-      ...prev,
-      [stats.levelId]: stats,
-    }));
-    setUnlockedUpToLevel((prev) =>
-      Math.min(BDSL_LEVELS.length, Math.max(prev, stats.levelId + 1))
-    );
-    setGameState("LEVEL_COMPLETE");
+  const handleStartWord = useCallback((levelId: number, word: BdslWord) => {
+    setCurrentLevelId(levelId);
+    setSelectedWord(word);
+    setPlaySessionKey((k) => k + 1);
+    setGameState("PLAYING");
   }, []);
+
+  const handleLevelComplete = useCallback(
+    (stats: LevelStats) => {
+      setLastLevelStats(stats);
+      if (!selectedWord) {
+        setCompletedLevels((prev) => ({
+          ...prev,
+          [stats.levelId]: stats,
+        }));
+        setUnlockedUpToLevel((prev) =>
+          Math.min(BDSL_LEVELS.length, Math.max(prev, stats.levelId + 1))
+        );
+      }
+      setGameState("LEVEL_COMPLETE");
+    },
+    [selectedWord]
+  );
 
   const handleRetryLevel = useCallback(() => {
     setPlaySessionKey((k) => k + 1);
@@ -82,12 +96,22 @@ export default function HomePage() {
   const handleNextLevel = useCallback(() => {
     const nextId = Math.min(BDSL_LEVELS.length, currentLevelId + 1);
     setCurrentLevelId(nextId);
+    setSelectedWord(null);
     setPlaySessionKey((k) => k + 1);
     setGameState("PLAYING");
   }, [currentLevelId]);
 
+  const handleGoLevels = useCallback(() => {
+    setGameState("LEVEL_SELECT");
+  }, []);
+
+  const handleGoPractice = useCallback(() => {
+    setPlaySessionKey((k) => k + 1);
+    setGameState("PLAYING");
+  }, []);
+
   return (
-    <div className="min-h-screen bg-cream-100 text-slate-800">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC]">
       <Navbar
         gameState={gameState}
         currentLevelId={currentLevelId}
@@ -96,11 +120,13 @@ export default function HomePage() {
         modelMode={modelMode}
         onToggleSound={() => setSoundEnabled((s) => !s)}
         onGoHome={() => setGameState("LANDING")}
+        onGoLevels={handleGoLevels}
+        onGoPractice={handleGoPractice}
       />
 
       <main>
         {gameState === "LANDING" && (
-          <LandingScreen onStart={() => setGameState("HAND_SELECTION")} />
+          <LandingScreen onStartLearning={() => setGameState("HAND_SELECTION")} />
         )}
 
         {gameState === "HAND_SELECTION" && (
@@ -132,14 +158,16 @@ export default function HomePage() {
             completedLevels={completedLevels}
             handPreference={handPreference}
             onSelectLevel={handleStartLevel}
+            onSelectWord={handleStartWord}
             onChangeHand={() => setGameState("HAND_SELECTION")}
           />
         )}
 
         {gameState === "PLAYING" && (
           <GameArena
-            key={`${activeLevel.id}-${playSessionKey}`}
+            key={`${activeLevel.id}-${selectedWord?.word ?? "all"}-${playSessionKey}`}
             level={activeLevel}
+            selectedWord={selectedWord}
             handPreference={handPreference}
             soundEnabled={soundEnabled}
             videoRef={videoRef}
