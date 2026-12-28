@@ -30,10 +30,10 @@ interface LevelGridProps {
 }
 
 const MODE_LABELS: Record<LevelMode, string> = {
-  letter: "Confusion Clinic",
-  word: "Everyday Words",
-  sprint: "Sprint 0.55s",
-  mixed: "Mixed & Mirror",
+  letter: "Letter",
+  word: "Word",
+  sprint: "Sprint",
+  mixed: "Mirror",
   sentence: "Guided Sequence",
 };
 
