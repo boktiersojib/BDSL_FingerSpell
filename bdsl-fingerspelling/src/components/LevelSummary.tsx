@@ -141,6 +141,15 @@ export function LevelSummary({
 
           <button
             type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#0A0D12]/60 px-5 py-3 text-sm font-bold text-[#CBD5E1] transition hover:border-orange-500/50 hover:text-orange-400"
+          >
+            <Target className="h-4 w-4" />
+            <span>Replay Weakest Letter</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onAllLevels}
             className="inline-flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#0A0D12] px-5 py-3 text-sm font-bold text-[#F8FAFC] transition hover:border-orange-500/40 hover:text-orange-400"
           >

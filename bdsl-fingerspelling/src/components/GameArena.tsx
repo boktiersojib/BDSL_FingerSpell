@@ -587,6 +587,7 @@ export function GameArena({
                       {targetLetter}
                     </span>
                     <span className="text-sm font-extrabold">Confirmed!</span>
+                    <span className="text-orange-400 animate-pulse">✦</span>
                   </motion.div>
                 </motion.div>
               )}
