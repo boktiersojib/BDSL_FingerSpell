@@ -4,7 +4,8 @@ export type GameState =
   | "CAMERA_SETUP"
   | "LEVEL_SELECT"
   | "PLAYING"
-  | "LEVEL_COMPLETE";
+  | "LEVEL_COMPLETE"
+  | "WORD_RECOGNITION";
 
 export type HandPreference = "LEFT" | "RIGHT";
 
@@ -104,4 +105,51 @@ export interface LevelStats {
   accuracyPercent: number;
   sentencesCompleted?: number;
   maxStreak?: number;
+}
+
+export interface BdslW60ClassEntry {
+  index: number;
+  wordLabel: string;
+  bangla: string;
+  romanized: string;
+  english: string;
+}
+
+export interface BdslW60FeatureConfig {
+  modelName: string;
+  numClasses: number;
+  seqLen: number;
+  numFeatures: number;
+  inputShape: [number, number];
+  handOrder: ["left", "right"];
+  landmarksPerHand: number;
+  coordsPerLandmark: number;
+  normalization: {
+    method: string;
+    minScale: number;
+    absentHandValue: number;
+    velocityScale: number;
+    velocityZeroWhenAdjacentMissing: boolean;
+  };
+}
+
+export interface TwoHandFrame {
+  /** Raw MediaPipe left-hand 21 landmarks (image-normalized [0..1]) or null if absent */
+  left: Point3D[] | null;
+  /** Raw MediaPipe right-hand 21 landmarks (image-normalized [0..1]) or null if absent */
+  right: Point3D[] | null;
+  /** Timestamp (ms) of the processed video frame */
+  timestamp: number;
+}
+
+export interface WordPrediction {
+  entry: BdslW60ClassEntry;
+  confidence: number;
+}
+
+export interface WordClassifierResult {
+  topPrediction: WordPrediction | null;
+  top5: WordPrediction[];
+  targetConfidence: number;
+  isReady: boolean;
 }
