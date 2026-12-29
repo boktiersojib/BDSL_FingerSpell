@@ -1,0 +1,82 @@
+{
+  "modelName": "bdslw60_cnn_bigru",
+  "numClasses": 60,
+  "seqLen": 32,
+  "numFeatures": 254,
+  "inputShape": [
+    32,
+    254
+  ],
+  "handOrder": [
+    "left",
+    "right"
+  ],
+  "landmarksPerHand": 21,
+  "coordsPerLandmark": 3,
+  "featureLayout": {
+    "positions": {
+      "start": 0,
+      "end": 126,
+      "left": [
+        0,
+        63
+      ],
+      "right": [
+        63,
+        126
+      ]
+    },
+    "velocities": {
+      "start": 126,
+      "end": 252,
+      "left": [
+        126,
+        189
+      ],
+      "right": [
+        189,
+        252
+      ]
+    },
+    "handMask": {
+      "start": 252,
+      "end": 254,
+      "left": 252,
+      "right": 253
+    }
+  },
+  "normalization": {
+    "method": "trial_level_centroid_max_dist",
+    "minScale": 0.0001,
+    "absentHandValue": 0.0,
+    "velocityScale": 2.927831888734397,
+    "velocityZeroWhenAdjacentMissing": true
+  },
+  "split": {
+    "type": "signer_independent",
+    "trainSigners": [
+      "U1",
+      "U2",
+      "U3",
+      "U5",
+      "U6",
+      "U7",
+      "U9",
+      "U10",
+      "U11",
+      "U12",
+      "U13",
+      "U14",
+      "U16",
+      "U17",
+      "U18"
+    ],
+    "valSigners": [
+      "U4"
+    ],
+    "testSigners": [
+      "U15",
+      "U8"
+    ]
+  }
+}

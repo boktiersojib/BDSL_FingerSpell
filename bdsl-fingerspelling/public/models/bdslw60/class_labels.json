@@ -1,0 +1,422 @@
+[
+  {
+    "index": 0,
+    "wordLabel": "W1",
+    "bangla": "বাবা/আব্বা",
+    "romanized": "Baba/Abba",
+    "english": "Father"
+  },
+  {
+    "index": 1,
+    "wordLabel": "W2",
+    "bangla": "আত্মীয়",
+    "romanized": "Attio",
+    "english": "Relatives"
+  },
+  {
+    "index": 2,
+    "wordLabel": "W3",
+    "bangla": "ভাই",
+    "romanized": "Bhai",
+    "english": "Brother"
+  },
+  {
+    "index": 3,
+    "wordLabel": "W4",
+    "bangla": "বোন",
+    "romanized": "Bon",
+    "english": "Sister"
+  },
+  {
+    "index": 4,
+    "wordLabel": "W5",
+    "bangla": "বৌ",
+    "romanized": "Bou",
+    "english": "Wife"
+  },
+  {
+    "index": 5,
+    "wordLabel": "W6",
+    "bangla": "চাচা",
+    "romanized": "Chacha",
+    "english": "Paternal Uncle"
+  },
+  {
+    "index": 6,
+    "wordLabel": "W7",
+    "bangla": "চাচী",
+    "romanized": "Chachi",
+    "english": "Paternal Aunt"
+  },
+  {
+    "index": 7,
+    "wordLabel": "W8",
+    "bangla": "দাদা/নানা",
+    "romanized": "Dada/Nana",
+    "english": "Grandfather"
+  },
+  {
+    "index": 8,
+    "wordLabel": "W9",
+    "bangla": "দাদী/নানী",
+    "romanized": "Dadi/Nani",
+    "english": "Grandmother"
+  },
+  {
+    "index": 9,
+    "wordLabel": "W10",
+    "bangla": "দায়িত্ব",
+    "romanized": "Daeitto",
+    "english": "Responsibility"
+  },
+  {
+    "index": 10,
+    "wordLabel": "W11",
+    "bangla": "দেবর",
+    "romanized": "Debor",
+    "english": "Husband's Younger Brother (Brother-in-Law)"
+  },
+  {
+    "index": 11,
+    "wordLabel": "W12",
+    "bangla": "দুলাভাই",
+    "romanized": "Dulavai",
+    "english": "Sister's Husband"
+  },
+  {
+    "index": 12,
+    "wordLabel": "W19",
+    "bangla": "কন্যা",
+    "romanized": "Konna",
+    "english": "Daughter"
+  },
+  {
+    "index": 13,
+    "wordLabel": "W20",
+    "bangla": "মা",
+    "romanized": "Maa",
+    "english": "Mother"
+  },
+  {
+    "index": 14,
+    "wordLabel": "W37",
+    "bangla": "আম",
+    "romanized": "Aam",
+    "english": "Mango"
+  },
+  {
+    "index": 15,
+    "wordLabel": "W38",
+    "bangla": "আলু",
+    "romanized": "Alu",
+    "english": "Potato"
+  },
+  {
+    "index": 16,
+    "wordLabel": "W39",
+    "bangla": "আনারস",
+    "romanized": "Anaros",
+    "english": "Pineapple"
+  },
+  {
+    "index": 17,
+    "wordLabel": "W40",
+    "bangla": "আঙ্গুর",
+    "romanized": "Angur",
+    "english": "Grapes"
+  },
+  {
+    "index": 18,
+    "wordLabel": "W41",
+    "bangla": "আপেল",
+    "romanized": "Aaple",
+    "english": "Apple"
+  },
+  {
+    "index": 19,
+    "wordLabel": "W42",
+    "bangla": "বিস্কুট",
+    "romanized": "Biscuts",
+    "english": "Biscuits"
+  },
+  {
+    "index": 20,
+    "wordLabel": "W43",
+    "bangla": "বরই",
+    "romanized": "Boroi",
+    "english": "Jujube/Chinese Date"
+  },
+  {
+    "index": 21,
+    "wordLabel": "W44",
+    "bangla": "কেক",
+    "romanized": "Cake",
+    "english": "Cake"
+  },
+  {
+    "index": 22,
+    "wordLabel": "W45",
+    "bangla": "চা",
+    "romanized": "Cha",
+    "english": "Tea"
+  },
+  {
+    "index": 23,
+    "wordLabel": "W46",
+    "bangla": "চাল",
+    "romanized": "Chal",
+    "english": "Rice"
+  },
+  {
+    "index": 24,
+    "wordLabel": "W47",
+    "bangla": "চিনি",
+    "romanized": "Chini",
+    "english": "Sugar"
+  },
+  {
+    "index": 25,
+    "wordLabel": "W48",
+    "bangla": "চিপস",
+    "romanized": "Chips",
+    "english": "Chips"
+  },
+  {
+    "index": 26,
+    "wordLabel": "W49",
+    "bangla": "চকলেট",
+    "romanized": "Choclate",
+    "english": "Chocolate"
+  },
+  {
+    "index": 27,
+    "wordLabel": "W50",
+    "bangla": "ডাল",
+    "romanized": "Dal",
+    "english": "Lentils"
+  },
+  {
+    "index": 28,
+    "wordLabel": "W91",
+    "bangla": "বোতাম",
+    "romanized": "Bottam",
+    "english": "Button"
+  },
+  {
+    "index": 29,
+    "wordLabel": "W92",
+    "bangla": "টুপি",
+    "romanized": "Tupi",
+    "english": "Cap"
+  },
+  {
+    "index": 30,
+    "wordLabel": "W93",
+    "bangla": "চাদর",
+    "romanized": "Chadar",
+    "english": "Shawl"
+  },
+  {
+    "index": 31,
+    "wordLabel": "W94",
+    "bangla": "চিরুনি",
+    "romanized": "Chiruni",
+    "english": "Comb"
+  },
+  {
+    "index": 32,
+    "wordLabel": "W95",
+    "bangla": "চশমা",
+    "romanized": "Chosma",
+    "english": "Spectacles"
+  },
+  {
+    "index": 33,
+    "wordLabel": "W96",
+    "bangla": "চুড়ি",
+    "romanized": "Churi",
+    "english": "Bangles"
+  },
+  {
+    "index": 34,
+    "wordLabel": "W97",
+    "bangla": "ক্লিপ",
+    "romanized": "Clip",
+    "english": "Clip"
+  },
+  {
+    "index": 35,
+    "wordLabel": "W98",
+    "bangla": "ক্রিম",
+    "romanized": "Cream",
+    "english": "Cream"
+  },
+  {
+    "index": 36,
+    "wordLabel": "W99",
+    "bangla": "তথ্য",
+    "romanized": "Tattha",
+    "english": "Data"
+  },
+  {
+    "index": 37,
+    "wordLabel": "W100",
+    "bangla": "দেনাদার",
+    "romanized": "Denadar",
+    "english": "Indebted"
+  },
+  {
+    "index": 38,
+    "wordLabel": "W111",
+    "bangla": "জমজ",
+    "romanized": "Jomoj",
+    "english": "Twin baby"
+  },
+  {
+    "index": 39,
+    "wordLabel": "W112",
+    "bangla": "জুতা",
+    "romanized": "Juta",
+    "english": "Shoe"
+  },
+  {
+    "index": 40,
+    "wordLabel": "W211",
+    "bangla": "টুথপেস্ট",
+    "romanized": "Toothpaste",
+    "english": "Toothpaste"
+  },
+  {
+    "index": 41,
+    "wordLabel": "W212",
+    "bangla": "টিশার্ট",
+    "romanized": "Tshirt",
+    "english": "T-shirt"
+  },
+  {
+    "index": 42,
+    "wordLabel": "W213",
+    "bangla": "টিউবলাইট",
+    "romanized": "Tubelight",
+    "english": "Tubelight"
+  },
+  {
+    "index": 43,
+    "wordLabel": "W214",
+    "bangla": "টিভি",
+    "romanized": "TV",
+    "english": "Television"
+  },
+  {
+    "index": 44,
+    "wordLabel": "W215",
+    "bangla": "এসি",
+    "romanized": "AC",
+    "english": "Air-conditioner"
+  },
+  {
+    "index": 45,
+    "wordLabel": "W216",
+    "bangla": "অ্যাপার্টমেন্ট",
+    "romanized": "Apartment",
+    "english": "Apartment"
+  },
+  {
+    "index": 46,
+    "wordLabel": "W217",
+    "bangla": "অডিও ক্যাসেট",
+    "romanized": "Audio Cassette",
+    "english": "Audio Cassette"
+  },
+  {
+    "index": 47,
+    "wordLabel": "W218",
+    "bangla": "আয়না",
+    "romanized": "Ayna",
+    "english": "Looking Mirror"
+  },
+  {
+    "index": 48,
+    "wordLabel": "W219",
+    "bangla": "বালতি",
+    "romanized": "Balti",
+    "english": "Water Bucket"
+  },
+  {
+    "index": 49,
+    "wordLabel": "W220",
+    "bangla": "বালু",
+    "romanized": "Balu",
+    "english": "Sand"
+  },
+  {
+    "index": 50,
+    "wordLabel": "W351",
+    "bangla": "এইডস",
+    "romanized": "AIDS",
+    "english": "AIDS"
+  },
+  {
+    "index": 51,
+    "wordLabel": "W352",
+    "bangla": "বাত",
+    "romanized": "Baat",
+    "english": "Arthritis"
+  },
+  {
+    "index": 52,
+    "wordLabel": "W353",
+    "bangla": "ব্যান্ডেজ",
+    "romanized": "Baandej",
+    "english": "Bandage"
+  },
+  {
+    "index": 53,
+    "wordLabel": "W354",
+    "bangla": "ক্যাপসুল",
+    "romanized": "Capsule",
+    "english": "Capsule"
+  },
+  {
+    "index": 54,
+    "wordLabel": "W355",
+    "bangla": "চিকিৎসা",
+    "romanized": "Chikissha",
+    "english": "Treatment"
+  },
+  {
+    "index": 55,
+    "wordLabel": "W356",
+    "bangla": "চোখ ওঠা",
+    "romanized": "Chokh Utha",
+    "english": "Conjunctivitis"
+  },
+  {
+    "index": 56,
+    "wordLabel": "W357",
+    "bangla": "ডেঙ্গু",
+    "romanized": "Dengue",
+    "english": "Dengue"
+  },
+  {
+    "index": 57,
+    "wordLabel": "W358",
+    "bangla": "ডক্টর",
+    "romanized": "Doctor",
+    "english": "Doctor"
+  },
+  {
+    "index": 58,
+    "wordLabel": "W359",
+    "bangla": "দংশন",
+    "romanized": "Dongson",
+    "english": "Bite"
+  },
+  {
+    "index": 59,
+    "wordLabel": "W360",
+    "bangla": "দুর্বল",
+    "romanized": "Durbol",
+    "english": "Weak"
+  }
+]
