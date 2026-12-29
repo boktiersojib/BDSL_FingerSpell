@@ -11,6 +11,7 @@ import { LandingScreen } from "@/components/LandingScreen";
 import { LevelGrid } from "@/components/LevelGrid";
 import { LevelSummary } from "@/components/LevelSummary";
 import { Navbar } from "@/components/Navbar";
+import { WordArena } from "@/components/WordArena";
 
 export default function HomePage() {
   const [gameState, setGameState] = useState<GameState>("LANDING");
@@ -25,15 +26,21 @@ export default function HomePage() {
   const [modelMode, setModelMode] = useState<"tfjs" | "heuristic">("heuristic");
   const [selectedWord, setSelectedWord] = useState<BdslWord | null>(null);
   const [playSessionKey, setPlaySessionKey] = useState<number>(0);
+  const [flipTwoHandX, setFlipTwoHandX] = useState<boolean>(false);
 
-  // Keep webcam + MediaPipe active during calibration and live gameplay
+  const isWordMode = gameState === "WORD_RECOGNITION";
+
+  // Keep webcam + MediaPipe active during calibration, alphabet play, and BdSLW-60 word mode
   const cameraEnabled =
-    gameState === "CAMERA_SETUP" || gameState === "PLAYING";
+    gameState === "CAMERA_SETUP" || gameState === "PLAYING" || isWordMode;
 
   const {
     videoRef,
     landmarkData,
+    twoHandFrame,
     handDetected,
+    leftDetected,
+    rightDetected,
     isLoadingModel,
     cameraReady,
     error,
@@ -41,6 +48,8 @@ export default function HomePage() {
   } = useHandLandmarker({
     enabled: cameraEnabled,
     handPreference,
+    numHands: isWordMode ? 2 : 1,
+    flipTwoHandX,
   });
 
   const activeLevel = useMemo(
@@ -110,23 +119,33 @@ export default function HomePage() {
     setGameState("PLAYING");
   }, []);
 
+  const handleGoWordMode = useCallback(() => {
+    setGameState("WORD_RECOGNITION");
+  }, []);
+
   return (
     <div className="min-h-screen bg-transparent text-[#F8FAFC]">
       <Navbar
         gameState={gameState}
         currentLevelId={currentLevelId}
-        handPreference={gameState === "LANDING" ? null : handPreference}
+        handPreference={
+          gameState === "LANDING" || isWordMode ? null : handPreference
+        }
         soundEnabled={soundEnabled}
-        modelMode={modelMode}
+        modelMode={isWordMode ? "tfjs" : modelMode}
         onToggleSound={() => setSoundEnabled((s) => !s)}
         onGoHome={() => setGameState("LANDING")}
         onGoLevels={handleGoLevels}
         onGoPractice={handleGoPractice}
+        onGoWordMode={handleGoWordMode}
       />
 
       <main>
         {gameState === "LANDING" && (
-          <LandingScreen onStartLearning={() => setGameState("HAND_SELECTION")} />
+          <LandingScreen
+            onStartLearning={() => setGameState("HAND_SELECTION")}
+            onStartWordMode={handleGoWordMode}
+          />
         )}
 
         {gameState === "HAND_SELECTION" && (
@@ -188,6 +207,23 @@ export default function HomePage() {
             onRetry={handleRetryLevel}
             onNextLevel={handleNextLevel}
             onAllLevels={() => setGameState("LEVEL_SELECT")}
+          />
+        )}
+
+        {gameState === "WORD_RECOGNITION" && (
+          <WordArena
+            videoRef={videoRef}
+            twoHandFrame={twoHandFrame}
+            leftDetected={leftDetected}
+            rightDetected={rightDetected}
+            isLoadingModel={isLoadingModel}
+            cameraReady={cameraReady}
+            cameraError={error}
+            soundEnabled={soundEnabled}
+            flipTwoHandX={flipTwoHandX}
+            onToggleFlipX={() => setFlipTwoHandX((v) => !v)}
+            onRetryCamera={retryCamera}
+            onExitHome={() => setGameState("LANDING")}
           />
         )}
       </main>

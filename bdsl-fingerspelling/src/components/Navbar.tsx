@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BookOpen,
   Info,
   LayoutGrid,
   PlayCircle,
@@ -24,6 +25,7 @@ interface NavbarProps {
   onGoHome: () => void;
   onGoLevels: () => void;
   onGoPractice: () => void;
+  onGoWordMode: () => void;
 }
 
 export function Navbar({
@@ -36,6 +38,7 @@ export function Navbar({
   onGoHome,
   onGoLevels,
   onGoPractice,
+  onGoWordMode,
 }: NavbarProps) {
   const [aboutOpen, setAboutOpen] = useState(false);
 
@@ -106,7 +109,21 @@ export function Navbar({
               }`}
             >
               <PlayCircle className="h-3.5 w-3.5" />
-              <span>Interactive Practice</span>
+              <span>Alphabet</span>
+            </button>
+
+            {/* Word Recognition (BdSLW-60) Pill */}
+            <button
+              type="button"
+              onClick={onGoWordMode}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                gameState === "WORD_RECOGNITION"
+                  ? "border-teal-400/60 bg-teal-500/20 text-teal-300 shadow-[0_0_16px_-4px_rgba(20,184,166,0.45)]"
+                  : "border-white/[0.08] bg-[#11161F]/85 text-[#94A3B8] hover:border-teal-500/40 hover:text-[#F8FAFC]"
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 text-teal-400" />
+              <span>Words (60)</span>
             </button>
 
             {handPreference && (

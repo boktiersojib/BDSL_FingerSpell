@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HandPreference, LandmarkData, Point3D } from "@/types/game";
+import {
+  HandPreference,
+  LandmarkData,
+  Point3D,
+  TwoHandFrame,
+} from "@/types/game";
+import { assignTwoHandsFromResult } from "@/utils/bdslw60Preprocessor";
 import {
   canonicalizeLandmarks,
   normalizeLandmarks,
@@ -10,12 +16,19 @@ import {
 interface UseHandLandmarkerOptions {
   enabled: boolean;
   handPreference: HandPreference;
+  /** Defaults to 1 for Alphabet mode; pass 2 for BdSLW-60 Word mode */
+  numHands?: 1 | 2;
+  /** Optional debug X-mirror toggle for two-hand Word mode */
+  flipTwoHandX?: boolean;
 }
 
 interface UseHandLandmarkerReturn {
   videoRef: React.RefObject<HTMLVideoElement>;
   landmarkData: LandmarkData | null;
+  twoHandFrame: TwoHandFrame | null;
   handDetected: boolean;
+  leftDetected: boolean;
+  rightDetected: boolean;
   isLoadingModel: boolean;
   cameraReady: boolean;
   error: string | null;
@@ -33,13 +46,21 @@ const EMIT_INTERVAL_MS = 50;
 export function useHandLandmarker({
   enabled,
   handPreference,
+  numHands = 1,
+  flipTwoHandX = false,
 }: UseHandLandmarkerOptions): UseHandLandmarkerReturn {
   const videoRef = useRef<HTMLVideoElement>(null);
   const landmarkerRef = useRef<{
     detectForVideo: (
       video: HTMLVideoElement,
       timestampMs: number
-    ) => { landmarks?: Point3D[][] };
+    ) => {
+      landmarks?: Point3D[][];
+      handednesses?: Array<
+        Array<{ categoryName?: string; displayName?: string; score?: number }>
+      >;
+    };
+    setOptions?: (options: { numHands?: number }) => Promise<void> | void;
     close: () => void;
   } | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -47,10 +68,18 @@ export function useHandLandmarker({
   const lastVideoTimeRef = useRef<number>(-1);
   const lastEmitTimeRef = useRef<number>(0);
   const prevHandDetectedRef = useRef<boolean>(false);
+  const prevLeftDetectedRef = useRef<boolean>(false);
+  const prevRightDetectedRef = useRef<boolean>(false);
   const handPrefRef = useRef<HandPreference>(handPreference);
+  const numHandsRef = useRef<1 | 2>(numHands);
+  const flipTwoHandXRef = useRef<boolean>(flipTwoHandX);
+  const activeNumHandsRef = useRef<number>(0);
 
   const [landmarkData, setLandmarkData] = useState<LandmarkData | null>(null);
+  const [twoHandFrame, setTwoHandFrame] = useState<TwoHandFrame | null>(null);
   const [handDetected, setHandDetected] = useState(false);
+  const [leftDetected, setLeftDetected] = useState(false);
+  const [rightDetected, setRightDetected] = useState(false);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +88,23 @@ export function useHandLandmarker({
   useEffect(() => {
     handPrefRef.current = handPreference;
   }, [handPreference]);
+
+  useEffect(() => {
+    flipTwoHandXRef.current = flipTwoHandX;
+  }, [flipTwoHandX]);
+
+  useEffect(() => {
+    numHandsRef.current = numHands;
+    const lm = landmarkerRef.current;
+    if (lm && activeNumHandsRef.current !== numHands) {
+      activeNumHandsRef.current = numHands;
+      if (typeof lm.setOptions === "function") {
+        Promise.resolve(lm.setOptions({ numHands })).catch((err) => {
+          console.warn("HandLandmarker setOptions failed:", err);
+        });
+      }
+    }
+  }, [numHands]);
 
   const stopResources = useCallback(() => {
     if (rafRef.current !== null) {
@@ -75,9 +121,14 @@ export function useHandLandmarker({
     lastVideoTimeRef.current = -1;
     lastEmitTimeRef.current = 0;
     prevHandDetectedRef.current = false;
+    prevLeftDetectedRef.current = false;
+    prevRightDetectedRef.current = false;
     setCameraReady(false);
     setHandDetected(false);
+    setLeftDetected(false);
+    setRightDetected(false);
     setLandmarkData(null);
+    setTwoHandFrame(null);
   }, []);
 
   const retryCamera = useCallback(() => {
@@ -118,10 +169,10 @@ export function useHandLandmarker({
                 delegate: "GPU",
               },
               runningMode: "VIDEO",
-              numHands: 1,
-              minHandDetectionConfidence: 0.55,
-              minHandPresenceConfidence: 0.55,
-              minTrackingConfidence: 0.55,
+              numHands: numHandsRef.current,
+              minHandDetectionConfidence: 0.45,
+              minHandPresenceConfidence: 0.45,
+              minTrackingConfidence: 0.45,
             }
           );
 
@@ -130,6 +181,14 @@ export function useHandLandmarker({
             return;
           }
           landmarkerRef.current = handLandmarker;
+          activeNumHandsRef.current = numHandsRef.current;
+        } else if (activeNumHandsRef.current !== numHandsRef.current) {
+          activeNumHandsRef.current = numHandsRef.current;
+          if (typeof landmarkerRef.current.setOptions === "function") {
+            await landmarkerRef.current.setOptions({
+              numHands: numHandsRef.current,
+            });
+          }
         }
 
         setIsLoadingModel(false);
@@ -172,7 +231,35 @@ export function useHandLandmarker({
               const result = lm.detectForVideo(v, now);
               const firstHand = result.landmarks?.[0];
 
-              if (firstHand && firstHand.length === 21) {
+              if (numHandsRef.current === 2) {
+                const frame = assignTwoHandsFromResult(
+                  result.landmarks,
+                  result.handednesses,
+                  now,
+                  flipTwoHandXRef.current
+                );
+                const hasL = frame.left !== null;
+                const hasR = frame.right !== null;
+                const anyH = hasL || hasR;
+
+                if (prevLeftDetectedRef.current !== hasL) {
+                  prevLeftDetectedRef.current = hasL;
+                  setLeftDetected(hasL);
+                }
+                if (prevRightDetectedRef.current !== hasR) {
+                  prevRightDetectedRef.current = hasR;
+                  setRightDetected(hasR);
+                }
+                if (prevHandDetectedRef.current !== anyH) {
+                  prevHandDetectedRef.current = anyH;
+                  setHandDetected(anyH);
+                }
+
+                if (now - lastEmitTimeRef.current >= EMIT_INTERVAL_MS) {
+                  lastEmitTimeRef.current = now;
+                  setTwoHandFrame(frame);
+                }
+              } else if (firstHand && firstHand.length === 21) {
                 if (!prevHandDetectedRef.current) {
                   prevHandDetectedRef.current = true;
                   setHandDetected(true);
@@ -246,7 +333,10 @@ export function useHandLandmarker({
   return {
     videoRef,
     landmarkData,
+    twoHandFrame,
     handDetected,
+    leftDetected,
+    rightDetected,
     isLoadingModel,
     cameraReady,
     error,

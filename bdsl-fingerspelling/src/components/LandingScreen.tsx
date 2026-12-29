@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  BookOpen,
   Cpu,
   Hand,
   ShieldCheck,
@@ -11,6 +12,7 @@ import {
 
 interface LandingScreenProps {
   onStartLearning: () => void;
+  onStartWordMode: () => void;
 }
 
 const PREVIEW_TILES = [
@@ -22,7 +24,10 @@ const PREVIEW_TILES = [
   { letter: "র", roman: "Ro", active: false },
 ];
 
-export function LandingScreen({ onStartLearning }: LandingScreenProps) {
+export function LandingScreen({
+  onStartLearning,
+  onStartWordMode,
+}: LandingScreenProps) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
@@ -61,8 +66,20 @@ export function LandingScreen({ onStartLearning }: LandingScreenProps) {
               onClick={onStartLearning}
               className="group inline-flex items-center gap-2.5 rounded-2xl bg-orange-500 px-7 py-3.5 text-sm font-extrabold text-white shadow-glow-orange transition hover:bg-orange-600 active:scale-[0.99]"
             >
-              <span>Start Learning</span>
+              <span>Alphabet (37 Letters)</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onStartWordMode}
+              className="group inline-flex items-center gap-2.5 rounded-2xl border border-teal-500/45 bg-teal-500/15 px-6 py-3.5 text-sm font-extrabold text-teal-300 shadow-[0_0_24px_-6px_rgba(20,184,166,0.4)] transition hover:bg-teal-500/25 active:scale-[0.99]"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Word Mode (60 Words)</span>
+              <span className="rounded-full bg-teal-400/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-teal-200">
+                New
+              </span>
             </button>
 
             <div className="inline-flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#11161F]/85 px-4 py-3 text-xs font-semibold text-[#94A3B8]">
