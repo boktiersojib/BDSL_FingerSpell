@@ -5,3 +5,5 @@ venv_tfjs/
 __pycache__/
 *.pyc
 .env*
+bdsl-fingerspelling/ml-pipeline/rawdata/
+ml-pipeline/rawdata/
