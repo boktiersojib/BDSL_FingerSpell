@@ -8,9 +8,9 @@ import tensorflow as tf
 
 
 def main() -> None:
-    base_dir = Path(__file__).resolve().parent
-    export_dir = base_dir.parent / "public" / "models" / "bdsl"
-    keras_path = export_dir / "bdsl_mlp_model.keras"
+    ml_dir = Path(__file__).resolve().parent.parent
+    export_dir = ml_dir.parent / "public" / "models" / "bdsl"
+    keras_path = ml_dir / "models" / "bdsl_mlp_model.keras"
 
     if not keras_path.is_file():
         raise FileNotFoundError(f"Keras model not found at: {keras_path}")

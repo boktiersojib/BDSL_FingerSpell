@@ -1,6 +1,6 @@
 """
-Train a TensorFlow/Keras MLP classifier on `bdsl49_landmarks.csv` and save:
-1. Trained Keras model (`bdsl_mlp_model.keras`) to `public/models/bdsl/`
+Train a TensorFlow/Keras MLP classifier on `ml-pipeline/datasets/bdsl49_landmarks.csv` and save:
+1. Trained Keras model (`bdsl_mlp_model.keras`) to `ml-pipeline/models/`
 2. Ordered class metadata (`class_labels.json`) to `public/models/bdsl/`
 """
 
@@ -129,20 +129,27 @@ def build_mlp_model(num_classes: int) -> tf.keras.Model:
 
 
 def main() -> None:
+    ml_dir = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(
         description="Train BDSL49 MLP classifier and save model + class labels."
     )
     parser.add_argument(
         "--csv-path",
         type=Path,
-        default=Path(__file__).resolve().parent / "bdsl49_landmarks.csv",
+        default=ml_dir / "datasets" / "bdsl49_landmarks.csv",
         help="Path to landmark CSV created by extract_bdsl49_landmarks.py.",
+    )
+    parser.add_argument(
+        "--model-dir",
+        type=Path,
+        default=ml_dir / "models",
+        help="Target directory for saved Keras model.",
     )
     parser.add_argument(
         "--export-dir",
         type=Path,
-        default=Path(__file__).resolve().parent.parent / "public" / "models" / "bdsl",
-        help="Target directory for saved Keras model and class_labels.json.",
+        default=ml_dir.parent / "public" / "models" / "bdsl",
+        help="Target directory for saved class_labels.json.",
     )
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch-size", type=int, default=64)
@@ -235,10 +242,12 @@ def main() -> None:
     ]
     print(classification_report(y_test, y_pred, target_names=target_names, zero_division=0))
 
-    args.export_dir.mkdir(parents=True, exist_ok=True)
-    keras_model_path = args.export_dir / "bdsl_mlp_model.keras"
+    args.model_dir.mkdir(parents=True, exist_ok=True)
+    keras_model_path = args.model_dir / "bdsl_mlp_model.keras"
     model.save(keras_model_path)
     print(f"Saved trained Keras model to: {keras_model_path}")
+
+    args.export_dir.mkdir(parents=True, exist_ok=True)
 
     labels_payload = [
         {
