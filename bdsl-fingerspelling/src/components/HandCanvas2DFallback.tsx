@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Point3D } from "@/types/game";
+import { sanitizeLandmarks } from "@/utils/landmarkNormalizer";
 
 /**
  * HandCanvas2DFallback
@@ -97,22 +98,64 @@ export function HandCanvas2DFallback({
       return;
     }
 
-    // Normalize landmarks into canvas space (0..1 -> 0..width/height)
-    // Center around centroid, scale to fit 70% of card
-    const xs = landmarks.map((lm) => lm.x);
-    const ys = landmarks.map((lm) => lm.y);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
-    const rangeX = maxX - minX || 1;
-    const rangeY = maxY - minY || 1;
-    const scale = Math.min(0.7 / rangeX, 0.7 / rangeY) * Math.min(width, height);
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2;
+    // Normalize landmarks into canvas space (0..1 -> 0..width/height).
+    // Center around centroid, scale to fit 70% of card.
+    // Sanitize NaN/Infinity and guard flat/degenerate axes so a 1D pose
+    // (e.g. all-x-equal) never collapses into a vertical line or NaN.
+    const clean = sanitizeLandmarks(landmarks);
+
+    const xs = clean.map((lm) => lm.x);
+    const ys = clean.map((lm) => lm.y);
+    let minX = Math.min(...xs);
+    let maxX = Math.max(...xs);
+    let minY = Math.min(...ys);
+    let maxY = Math.max(...ys);
+
+    const EPS = 1e-4;
+    const rangeX = maxX - minX;
+    const rangeY = maxY - minY;
+
+    // eff* are the effective min/max used for centering & scaling.
+    let useX = xs;
+    let useY = ys;
+    let effMinX = minX;
+    let effMaxX = maxX;
+    let effMinY = minY;
+    let effMaxY = maxY;
+
+    const n = clean.length;
+    const last = Math.max(n - 1, 1);
+    if (!Number.isFinite(rangeX) || rangeX < EPS) {
+      // Flat X axis: fabricate a nominal spread so the skeleton stays 2D.
+      const span = Number.isFinite(rangeY) && rangeY >= EPS ? rangeY : 1;
+      const mid = (minX + maxX) / 2;
+      useX = clean.map((_, i) => mid + ((i / last) - 0.5) * span * 0.5);
+      effMinX = mid - span * 0.25;
+      effMaxX = mid + span * 0.25;
+    }
+    if (!Number.isFinite(rangeY) || rangeY < EPS) {
+      // Flat Y axis: fabricate a nominal spread so the skeleton stays 2D.
+      const span = Number.isFinite(rangeX) && rangeX >= EPS ? rangeX : 1;
+      const mid = (minY + maxY) / 2;
+      useY = clean.map((_, i) => mid + ((i / last) - 0.5) * span * 0.5);
+      effMinY = mid - span * 0.25;
+      effMaxY = mid + span * 0.25;
+    }
+
+    const scale =
+      Math.min(0.7 / (effMaxX - effMinX), 0.7 / (effMaxY - effMinY)) *
+      Math.min(width, height);
+    const cx = (effMinX + effMaxX) / 2;
+    const cy = (effMinY + effMaxY) / 2;
 
     const toCanvasX = (x: number) => width / 2 + (x - cx) * scale;
     const toCanvasY = (y: number) => height / 2 + (y - cy) * scale;
+
+    // Precomputed canvas points for every joint (index-aligned with `clean`).
+    const pts = clean.map((_, i) => ({
+      x: toCanvasX(useX[i]),
+      y: toCanvasY(useY[i]),
+    }));
 
     ctx.save();
     if (mirrored) {
@@ -125,12 +168,12 @@ export function HandCanvas2DFallback({
 
     // Draw bones (teal with orange outline for contrast)
     for (const [startIdx, endIdx] of HAND_CONNECTIONS) {
-      const a = landmarks[startIdx];
-      const b = landmarks[endIdx];
-      const ax = toCanvasX(a.x);
-      const ay = toCanvasY(a.y);
-      const bx = toCanvasX(b.x);
-      const by = toCanvasY(b.y);
+      const pa = pts[startIdx];
+      const pb = pts[endIdx];
+      const ax = pa.x;
+      const ay = pa.y;
+      const bx = pb.x;
+      const by = pb.y;
 
       // Outer halo
       ctx.strokeStyle = "#0A0D12";
@@ -150,10 +193,10 @@ export function HandCanvas2DFallback({
     }
 
     // Draw joints
-    for (let i = 0; i < landmarks.length; i++) {
-      const lm = landmarks[i];
-      const x = toCanvasX(lm.x);
-      const y = toCanvasY(lm.y);
+    for (let i = 0; i < clean.length; i++) {
+      const p = pts[i];
+      const x = p.x;
+      const y = p.y;
       const radius = FINGERTIPS.has(i) ? 7 * dpr : i === 0 ? 8 * dpr : 5.5 * dpr;
 
       // Joint shadow/halo

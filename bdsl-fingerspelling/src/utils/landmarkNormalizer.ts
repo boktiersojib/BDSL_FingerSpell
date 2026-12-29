@@ -20,6 +20,23 @@ export function canonicalizeLandmarks(
 }
 
 /**
+ * Replace non-finite coordinates (NaN / +/-Infinity) with 0 so degenerate
+ * landmark samples never poison downstream normalization or rendering.
+ */
+export function sanitizeLandmark(lm: Point3D): Point3D {
+  const finite = (v: number) => (Number.isFinite(v) ? v : 0);
+  return { x: finite(lm.x), y: finite(lm.y), z: finite(lm.z) };
+}
+
+/**
+ * Sanitize every landmark in a 21-point array. Non-conforming lengths are
+ * returned unchanged (callers validate length separately).
+ */
+export function sanitizeLandmarks(landmarks: Point3D[]): Point3D[] {
+  return landmarks.map(sanitizeLandmark);
+}
+
+/**
  * Wrist-relative and scale-invariant 3D landmark normalization.
  * Mathematically identical to `normalize_landmarks()` in
  * `ml-pipeline/extract_bdsl49_landmarks.py`:

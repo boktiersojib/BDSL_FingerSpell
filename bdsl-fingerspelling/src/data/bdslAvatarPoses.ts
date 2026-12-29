@@ -11,6 +11,7 @@
 import classLabelsJson from "../../public/models/bdsl/class_labels.json";
 import { Point3D } from "@/types/game";
 import { normalizeBanglaLetter } from "@/data/bdslLevels";
+import { sanitizeLandmarks } from "@/utils/landmarkNormalizer";
 
 export interface AvatarPose {
   classId: number;
@@ -125,11 +126,11 @@ export async function loadAvatarPoses(): Promise<Map<number, AvatarPose>> {
         map.set(entry.classId, {
           classId: entry.classId,
           letter: entry.letter,
-          landmarks: entry.landmarks.map((lm) => ({
+          landmarks: sanitizeLandmarks(entry.landmarks.map((lm) => ({
             x: lm.x,
             y: lm.y,
             z: lm.z,
-          })),
+          }))),
           sampleCount: entry.sampleCount,
           source: "csv",
         });

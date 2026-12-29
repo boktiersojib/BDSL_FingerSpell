@@ -55,6 +55,14 @@ interface GameArenaProps {
 
 const MATCH_THRESHOLD_PERCENT = 85;
 const HOLD_REQUIRED_MS = 1000;
+/**
+ * Confidence abstention gate (~0.80). The classifier must be reasonably
+ * confident in the target letter before hold-to-confirm progress is allowed
+ * to accumulate. Below this threshold the model "abstains": the sign is
+ * treated as unconfirmed and hold progress decays. This prevents false
+ * confirmations on ambiguous frames.
+ */
+const CONFIDENCE_ABSTENTION_THRESHOLD = 0.80;
 
 function shuffleArray<T>(items: T[]): T[] {
   const copy = [...items];
@@ -397,6 +405,8 @@ export function GameArena({
   );
 
   const matchPercent = Math.round(classification.targetConfidence * 100);
+  const isConfident =
+    classification.targetConfidence >= CONFIDENCE_ABSTENTION_THRESHOLD;
 
   useEffect(() => {
     if (!landmarkData || !isTargetLabelSupported) {
@@ -426,7 +436,9 @@ export function GameArena({
     const dt = Math.min(120, Math.max(0, landmarkData.timestamp - prevTs));
     lastFrameTsRef.current = landmarkData.timestamp;
 
-    if (matchPercent >= MATCH_THRESHOLD_PERCENT) {
+    const holdAllowed =
+      isConfident && matchPercent >= MATCH_THRESHOLD_PERCENT;
+    if (holdAllowed) {
       holdAccumMsRef.current = Math.min(
         holdRequiredMs,
         holdAccumMsRef.current + dt
@@ -453,6 +465,7 @@ export function GameArena({
     isTargetLabelSupported,
     landmarkData,
     matchPercent,
+    isConfident,
     playTone,
     setHoldProgressIfChanged,
   ]);
@@ -994,11 +1007,20 @@ export function GameArena({
                 />
               </div>
 
-              <p className="text-[11px] text-[#94A3B8]">
-                {matchPercent >= MATCH_THRESHOLD_PERCENT
-                  ? "Great! Keep holding steady..."
-                  : "Match the reference handshape to fill the confirmation ring."}
-              </p>
+              {handDetected && landmarkData && !isConfident ? (
+                <p className="text-[11px] font-bold text-orange-400">
+                  <AlertTriangle className="h-3 w-3 inline mr-1" />
+                  Low confidence — model abstaining ({Math.round(
+                    classification.targetConfidence * 100
+                  )}% confidence, below the 80% gate)
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#94A3B8]">
+                  {matchPercent >= MATCH_THRESHOLD_PERCENT
+                    ? "Great! Keep holding steady..."
+                    : "Match the reference handshape to fill the confirmation ring."}
+                </p>
+              )}
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Play, Pause, RefreshCw, Zap, RotateCcw, Box, Scan, Sparkles, AlertTriangle } from "lucide-react";
+import { Play, Pause, RefreshCw, Zap, RotateCcw, Scan, Sparkles, AlertTriangle } from "lucide-react";
 import { Point3D } from "@/types/game";
 import {
   loadAvatarPoses,
@@ -11,6 +11,8 @@ import {
   AvatarPose,
 } from "@/data/bdslAvatarPoses";
 import { HandCanvas2DFallback } from "@/components/HandCanvas2DFallback";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { HandSkeleton3D } from "@/components/HandSkeleton3D";
 
 /**
  * AvatarSignPlayer
@@ -21,7 +23,9 @@ import { HandCanvas2DFallback } from "@/components/HandCanvas2DFallback";
  * (public/models/bdsl/bdsl49_avatar_poses.json) with deterministic
  * fallback generation for any missing class.
  *
- * Default renderer: 2D Skeleton (canvas). Toggle: 3D WebGL (Beta).
+ * Default renderer: 3D WebGL skeleton (spheres + bones, orbit/rotation).
+ * Toggle: 3D / 2D Skeleton. The 3D view is wrapped in an ErrorBoundary and
+ * a webglcontextlost handler that gracefully fall back to the fixed 2D canvas.
  */
 
 interface AvatarSignPlayerProps {
@@ -57,7 +61,7 @@ export function AvatarSignPlayer({
   const [poseSourceLabel, setPoseSourceLabel] = useState<string>("Loading…");
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<"0.5x" | "1x">("1x");
-  const [renderer, setRenderer] = useState<"2D" | "3D">("2D");
+  const [renderer, setRenderer] = useState<"2D" | "3D">("3D");
   const [webglFailed, setWebglFailed] = useState(false);
   const [loadStatus, setLoadStatus] = useState<{ loaded: boolean; error: string | null }>({
     loaded: false,
@@ -216,19 +220,19 @@ export function AvatarSignPlayer({
             {speed}
           </button>
 
-          {/* Renderer toggle: 2D Skeleton / 3D WebGL (Beta) */}
+          {/* Renderer toggle: 3D WebGL / 2D Skeleton */}
           <button
             type="button"
             onClick={() =>
               setRenderer((r) => (r === "2D" ? "3D" : "2D"))
             }
             className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition ${
-              renderer === "2D"
+              renderer === "3D"
                 ? "border-orange-500/40 bg-orange-500/10 text-orange-400 shadow-[0_0_10px_-2px_rgba(249,115,22,0.3)]"
                 : "border-white/[0.08] bg-[#0A0D12] text-[#94A3B8] hover:border-orange-500/40 hover:text-[#F8FAFC]"
             }`}
           >
-            {renderer === "2D" ? "2D Skeleton" : "3D WebGL (Beta)"}
+            {renderer === "3D" ? "3D" : "2D Skeleton"}
           </button>
 
           {/* Status badge */}
@@ -238,10 +242,10 @@ export function AvatarSignPlayer({
               : "border-teal-500/30 bg-teal-500/10 text-teal-400"
           }`}>
             {renderer === "3D" && webglFailed
-              ? "WebGL Failed — 2D Active"
+              ? "WebGL Lost — 2D Active"
               : renderer === "3D"
-                ? "3D WebGL"
-                : "2D Skeleton"}
+                ? "3D"
+                : "2D"}
           </span>
         </div>
       </div>
@@ -274,7 +278,51 @@ export function AvatarSignPlayer({
           </div>
         )}
 
-        {/* 2D Skeleton renderer (default) */}
+        {/* 3D WebGL skeleton (default) — ErrorBoundary + webglcontextlost
+             fall back to the fixed 2D canvas view. */}
+        {renderer === "3D" && (
+          <div className="absolute inset-0">
+            {webglFailed ? (
+              <div className="flex flex-col items-center justify-center h-full bg-[#0A0D12]">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-orange-500/30 bg-orange-500/10 mb-2"
+                >
+                  <span className="text-orange-400">⚠</span>
+                </div>
+                <p className="text-xs text-orange-400 font-bold mb-4">
+                  WebGL context lost — showing 2D skeleton fallback
+                </p>
+                <HandCanvas2DFallback
+                  landmarks={pose?.landmarks ?? null}
+                  classId={pose?.classId}
+                  letter={pose?.letter ?? displayLetter ?? ""}
+                  poseSource={pose?.source ?? "csv"}
+                  mirrored={mirrored}
+                />
+              </div>
+            ) : (
+              <ErrorBoundary
+                fallback={
+                  <HandCanvas2DFallback
+                    landmarks={pose?.landmarks ?? null}
+                    classId={pose?.classId}
+                    letter={pose?.letter ?? displayLetter ?? ""}
+                    poseSource={pose?.source ?? "csv"}
+                    mirrored={mirrored}
+                  />
+                }
+              >
+                <HandSkeleton3D
+                  landmarks={pose?.landmarks ?? null}
+                  mirrored={mirrored}
+                  onContextLost={() => setWebglFailed(true)}
+                />
+              </ErrorBoundary>
+            )}
+          </div>
+        )}
+
+        {/* 2D Skeleton renderer */}
         {renderer === "2D" && (
           <HandCanvas2DFallback
             landmarks={pose?.landmarks ?? null}
@@ -283,31 +331,6 @@ export function AvatarSignPlayer({
             poseSource={pose?.source ?? "csv"}
             mirrored={mirrored}
           />
-        )}
-
-        {/* 3D WebGL (Beta) — placeholder that gracefully falls back to 2D canvas */}
-        {renderer === "3D" && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#0A0D12]">
-            <div className="flex flex-col items-center gap-3">
-              <div
-                className="w-16 h-16 rounded-full border border-orange-500/30 bg-orange-500/5 flex items-center justify-center"
-              >
-                <Box className="h-8 w-8 text-orange-400" />
-              </div>
-              <p className="text-xs text-orange-400 font-bold">3D WebGL (Beta)</p>
-              <p className="text-[10px] text-[#94A3B8] max-w-xs text-center">
-                WebGL renderer not available in this build — showing 2D skeleton fallback below.
-              </p>
-            </div>
-            {/* Still render 2D underneath so the card is never blank */}
-            <HandCanvas2DFallback
-              landmarks={pose?.landmarks ?? null}
-              classId={pose?.classId}
-              letter={pose?.letter ?? displayLetter ?? ""}
-              poseSource={pose?.source ?? "csv"}
-              mirrored={mirrored}
-            />
-          </div>
         )}
 
         {/* Overlay: target letter + class ID */}
