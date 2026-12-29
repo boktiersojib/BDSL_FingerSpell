@@ -270,6 +270,7 @@ def build_column_names() -> List[str]:
 
 
 def main() -> None:
+    ml_dir = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(
         description="Extract MediaPipe 21-point landmarks from BDSL49 Recognition images."
     )
@@ -282,13 +283,13 @@ def main() -> None:
     parser.add_argument(
         "--output-csv",
         type=Path,
-        default=Path(__file__).resolve().parent / "bdsl49_landmarks.csv",
+        default=ml_dir / "datasets" / "bdsl49_landmarks.csv",
         help="Output CSV file path.",
     )
     parser.add_argument(
         "--model-path",
         type=Path,
-        default=Path(__file__).resolve().parent / "hand_landmarker.task",
+        default=ml_dir / "models" / "hand_landmarker.task",
         help="Path to MediaPipe hand_landmarker.task (used when mp.solutions is unavailable).",
     )
     parser.add_argument(
