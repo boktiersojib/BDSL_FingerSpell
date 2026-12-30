@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -39,6 +39,10 @@ import { HorizontalWaveDetector } from "@/utils/gestureDetector";
 import { HandSkeletonCanvas } from "@/components/HandSkeletonCanvas";
 import { AvatarSignPlayer } from "@/components/AvatarSignPlayer";
 
+// Memoized so the video reference player does not re-render on every
+// prediction tick (matchPercent / holdProgress only).
+const MemoizedAvatarSignPlayer = memo(AvatarSignPlayer);
+
 interface GameArenaProps {
   level: Level;
   selectedWord?: BdslWord | null;
@@ -63,6 +67,16 @@ const HOLD_REQUIRED_MS = 1000;
  * confirmations on ambiguous frames.
  */
 const CONFIDENCE_ABSTENTION_THRESHOLD = 0.80;
+/**
+ * Throttle TF.js inference to ~10 FPS (every ~100ms) instead of every camera
+ * frame (~30-60 FPS). Prevents the classifier from dominating the main thread.
+ */
+const PREDICTION_INTERVAL_MS = 100;
+/**
+ * Throttle React state updates for hold-to-confirm progress to ~150ms so the
+ * confirmation ring doesn't force a re-render every camera frame.
+ */
+const HOLD_STATE_THROTTLE_MS = 150;
 
 function shuffleArray<T>(items: T[]): T[] {
   const copy = [...items];
@@ -160,11 +174,32 @@ export function GameArena({
   const waveDetectorRef = useRef(new HorizontalWaveDetector());
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const setHoldProgressIfChanged = useCallback((nextPct: number) => {
-    if (lastHoldPctRef.current !== nextPct) {
-      lastHoldPctRef.current = nextPct;
-      setHoldProgress(nextPct);
+  // Refs for throttled inference and state updates (avoid re-subscribing
+  // effects on every camera frame).
+  const landmarkDataRef = useRef(landmarkData);
+  landmarkDataRef.current = landmarkData;
+  const classificationRef = useRef<ClassifierResult>({
+    topPrediction: null,
+    top3: [],
+    targetConfidence: 0,
+    mode: modelMode,
+  });
+  const lastInferTimeRef = useRef(0);
+  const lastHoldStateTimeRef = useRef(0);
+
+  // Throttled hold-progress state update: only writes React state at most
+  // every HOLD_STATE_THROTTLE_MS and only when the value meaningfully changed.
+  const setHoldProgressThrottled = useCallback((nextPct: number) => {
+    const now = performance.now();
+    if (
+      lastHoldPctRef.current === nextPct &&
+      now - lastHoldStateTimeRef.current < HOLD_STATE_THROTTLE_MS
+    ) {
+      return;
     }
+    lastHoldPctRef.current = nextPct;
+    lastHoldStateTimeRef.current = now;
+    setHoldProgress(nextPct);
   }, []);
 
   const activeWords = useMemo(
@@ -185,6 +220,9 @@ export function GameArena({
     }
     return normalizeBanglaLetter(currentWord?.letters[letterIndex] ?? "অ");
   }, [activeSentence, currentStepIndex, currentWord, isSentenceMode, letterIndex]);
+
+  const targetLetterRef = useRef(targetLetter);
+  targetLetterRef.current = targetLetter;
 
   const targetMeta = getLetterMeta(targetLetter);
   const isTargetLabelSupported =
@@ -262,7 +300,7 @@ export function GameArena({
 
       holdAccumMsRef.current = 0;
       lastFrameTsRef.current = null;
-      setHoldProgressIfChanged(0);
+      setHoldProgressThrottled(0);
 
       let sprintBonus = 0;
       if (wasSkipped) {
@@ -386,7 +424,7 @@ export function GameArena({
       level.id,
       sentenceIndex,
       sentenceQueue.length,
-      setHoldProgressIfChanged,
+      setHoldProgressThrottled,
       wordIndex,
     ]
   );
@@ -394,15 +432,50 @@ export function GameArena({
   const handleRepeatLetter = useCallback(() => {
     holdAccumMsRef.current = 0;
     lastFrameTsRef.current = null;
-    setHoldProgressIfChanged(0);
+    setHoldProgressThrottled(0);
     playTone("reset");
-  }, [playTone, setHoldProgressIfChanged]);
+  }, [playTone, setHoldProgressThrottled]);
 
-  // Run live classification & hold-to-confirm / wave-reset loop
-  const classification: ClassifierResult = useMemo(
-    () => classify(landmarkData, targetLetter),
-    [classify, landmarkData, targetLetter]
-  );
+  // Throttled live classification state. TF.js inference runs at most once
+  // every PREDICTION_INTERVAL_MS (~100ms) via an rAF loop, so the classifier
+  // doesn't dominate the main thread on every camera frame.
+  const [classification, setClassification] = useState<ClassifierResult>({
+    topPrediction: null,
+    top3: [],
+    targetConfidence: 0,
+    mode: modelMode,
+  });
+
+  useEffect(() => {
+    let raf: number | null = null;
+    const loop = (now: number) => {
+      const ld = landmarkDataRef.current;
+      if (!ld || !isTargetLabelSupported) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      if (now - lastInferTimeRef.current >= PREDICTION_INTERVAL_MS) {
+        lastInferTimeRef.current = now;
+        const result = classify(ld, targetLetterRef.current);
+        const prevMatch = Math.round(
+          classificationRef.current.targetConfidence * 100
+        );
+        const nextMatch = Math.round(result.targetConfidence * 100);
+        if (
+          Math.abs(nextMatch - prevMatch) >= 1 ||
+          result.mode !== classificationRef.current.mode
+        ) {
+          setClassification(result);
+        }
+        classificationRef.current = result;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+    };
+  }, [classify, isTargetLabelSupported]);
 
   const matchPercent = Math.round(classification.targetConfidence * 100);
   const isConfident =
@@ -412,7 +485,7 @@ export function GameArena({
     if (!landmarkData || !isTargetLabelSupported) {
       holdAccumMsRef.current = Math.max(0, holdAccumMsRef.current - 60);
       lastFrameTsRef.current = null;
-      setHoldProgressIfChanged(
+      setHoldProgressThrottled(
         Math.round((holdAccumMsRef.current / holdRequiredMs) * 100)
       );
       return;
@@ -451,7 +524,7 @@ export function GameArena({
     }
 
     const pct = Math.round((holdAccumMsRef.current / holdRequiredMs) * 100);
-    setHoldProgressIfChanged(pct);
+    setHoldProgressThrottled(pct);
 
     if (holdAccumMsRef.current >= holdRequiredMs) {
       playTone("confirm");
@@ -467,7 +540,7 @@ export function GameArena({
     matchPercent,
     isConfident,
     playTone,
-    setHoldProgressIfChanged,
+    setHoldProgressThrottled,
   ]);
 
   const formatTime = (secs: number) => {
@@ -939,7 +1012,7 @@ export function GameArena({
           </div>
 
           {/* Avatar Sign Player — BDSL49 Landmark Reference Player */}
-          <AvatarSignPlayer
+          <MemoizedAvatarSignPlayer
             targetLetter={targetLetter}
             currentStepIndex={currentStepIndex}
             sequence={isSentenceMode && activeSentence ? activeSentence.sequence : undefined}
